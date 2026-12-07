@@ -27,6 +27,8 @@ Route::prefix('sync-hub')->controller(SyncHubController::class)->group(function 
     Route::get('sync/changes', 'changes');
     Route::get('moodle/absences', 'moodleAbsences');
     Route::post('moodle/absences', 'createMoodleAbsence');
+    Route::put('moodle/absences/{id}', 'updateMoodleAbsence');
+    Route::delete('moodle/absences/{id}', 'deleteMoodleAbsence');
     Route::get('comparison', 'systemComparison');
     Route::get('seating/{className}', 'seating');
     Route::put('seating/{className}', 'updateSeating');

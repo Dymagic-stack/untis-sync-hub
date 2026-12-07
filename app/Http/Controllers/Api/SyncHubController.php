@@ -437,6 +437,53 @@ class SyncHubController extends Controller
         return $absence->toArray();
     }
 
+    public function updateMoodleAbsence(Request $request, string $id): array
+    {
+        $absence = MoodleAbsence::findOrFail((int) $id);
+        $before = $absence->toArray();
+
+        $validated = $request->validate([
+            'student_name' => ['required', 'string', 'max:150'],
+            'class_name' => ['required', 'string', 'max:50'],
+            'date' => ['required', 'date'],
+            'reason' => ['required', 'string', 'max:255'],
+            'status' => ['nullable', 'in:UNCONFIRMED,CONFIRMED,EXCUSED'],
+        ]);
+        $validated['status'] = $validated['status'] ?? 'UNCONFIRMED';
+
+        $absence->update($validated);
+
+        $log = SyncLog::create([
+            'direction' => 'moodle_to_hub', 'source' => 'moodle', 'status' => 'synced',
+            'changes' => 1, 'message' => 'Fehlzeit in Moodle geändert',
+        ]);
+        SyncChange::create([
+            'sync_log_id' => $log->id, 'entity_type' => 'moodle_absence',
+            'entity_id' => (string) $absence->id, 'change_type' => 'updated',
+            'before' => $before, 'after' => $absence->toArray(),
+        ]);
+
+        return $absence->toArray();
+    }
+
+    public function deleteMoodleAbsence(string $id): array
+    {
+        $absence = MoodleAbsence::findOrFail((int) $id);
+        $before = $absence->toArray();
+        $absence->delete();
+
+        $log = SyncLog::create([
+            'direction' => 'moodle_to_hub', 'source' => 'moodle', 'status' => 'synced',
+            'changes' => 1, 'message' => 'Fehlzeit in Moodle gelöscht',
+        ]);
+        SyncChange::create([
+            'sync_log_id' => $log->id, 'entity_type' => 'moodle_absence',
+            'entity_id' => $id, 'change_type' => 'deleted', 'before' => $before, 'after' => null,
+        ]);
+
+        return $before;
+    }
+
     public function systemComparison(): array
     {
         $webuntisAbsences = collect($this->getMock('/api/absences'));
