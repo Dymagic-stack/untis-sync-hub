@@ -633,10 +633,10 @@ function navigateToSwagger() {
           <div class="page-content">
             <h2 class="mb-5 text-xl">{{ syncSection === 'dashboard' ? 'Dashboard' : syncSection === 'deltas' ? 'Deltas' : 'Sync-Logs' }}</h2>
 
-            <section v-if="syncSection === 'dashboard'" class="grid gap-4 md:grid-cols-3">
-              <article class="metric-card"><p class="mb-2 text-sm text-muted">Offene Deltas</p><p class="text-3xl font-bold text-accent">{{ openDeltaCount }}</p></article>
-              <article class="metric-card"><p class="mb-2 text-sm text-muted">Synchronisiert</p><p class="text-3xl font-bold text-accent">{{ syncedCount }}</p></article>
-              <article class="metric-card"><p class="mb-2 text-sm text-muted">Letzter Abgleich</p><p class="text-2xl font-bold text-accent">{{ lastSyncLabel }}</p></article>
+            <section v-if="syncSection === 'dashboard'" class="mb-6 flex gap-8 border-b border-[var(--border)] pb-4 text-sm">
+              <p><span class="text-muted">Offene Deltas:</span> <strong>{{ openDeltaCount }}</strong></p>
+              <p><span class="text-muted">Synchronisiert:</span> <strong>{{ syncedCount }}</strong></p>
+              <p><span class="text-muted">Letzter Abgleich:</span> <strong>{{ lastSyncLabel }}</strong></p>
             </section>
 
             <section v-if="syncSection === 'dashboard' || syncSection === 'deltas'" class="card mt-6">
@@ -683,5 +683,64 @@ function navigateToSwagger() {
     <div v-if="absenceOpen" @click.self="absenceOpen = false" class="modal-backdrop"><form @submit.prevent="createAbsence" class="modal space-y-3"><div class="flex items-center justify-between"><h2>Neue Fehlzeit</h2><button type="button" @click="absenceOpen = false" class="btn btn-secondary">Schließen</button></div><input name="studentName" required class="field" placeholder="Schülername"/><input name="className" required class="field" placeholder="Klasse"/><input name="date" type="date" value="2026-11-23" class="field"/><input name="reason" required class="field" placeholder="Grund"/><input name="status" type="hidden" value="UNCONFIRMED"/><div class="flex justify-end gap-2"><button type="button" @click="absenceOpen = false" class="btn btn-secondary">Abbrechen</button><button class="btn btn-primary">Speichern</button></div></form></div>
     <div v-if="lessonOpen" @click.self="lessonOpen = false" class="modal-backdrop"><form @submit.prevent="createLesson" class="modal space-y-3"><div class="flex items-center justify-between"><h2>Neue Stunde</h2><button type="button" @click="lessonOpen = false" class="btn btn-secondary">Schließen</button></div><select name="subjectId" class="field"><option v-for="subject in subjects" :key="subject.id" :value="subject.id">{{ subject.name }}</option></select><select name="classGroupId" class="field"><option v-for="schoolClass in classes" :key="schoolClass.id" :value="schoolClass.id">{{ schoolClass.name }}</option></select><select name="roomId" class="field"><option v-for="room in rooms" :key="room.id" :value="room.id">{{ room.name }}</option></select><select name="timeSlotId" class="field"><option value="ts_monday_1">Montag 08:00</option></select><input name="teacherId" type="hidden" value="user_teacher_1"/><div class="flex justify-end gap-2"><button type="button" @click="lessonOpen = false" class="btn btn-secondary">Abbrechen</button><button class="btn btn-primary">Speichern</button></div></form></div>
     <div v-if="moodleOpen" @click.self="moodleOpen = false" class="modal-backdrop"><form @submit.prevent="createMoodleAbsence" class="modal space-y-3"><h2>Fehlzeit erfassen</h2><select name="class_name" v-model="seatingClass" required class="field"><option v-for="schoolClass in classes" :key="schoolClass.id" :value="schoolClass.name">{{ schoolClass.name }}</option></select><select name="student_name" required class="field"><option value="">Schüler auswählen</option><option v-for="student in seatingStudents" :key="student.id" :value="student.name">{{ student.name }}</option></select><input name="date" type="date" value="2026-11-25" required class="field"/><input name="reason" required class="field" placeholder="Grund"/><select name="status" class="field"><option value="UNCONFIRMED">Nicht bestätigt</option><option value="CONFIRMED">Bestätigt</option><option value="EXCUSED">Entschuldigt</option></select><div class="flex justify-end gap-2"><button type="button" @click="moodleOpen = false" class="btn btn-secondary">Abbrechen</button><button class="btn btn-primary">Speichern</button></div></form></div>
+
+    <main v-if="mode === 'moodle'" class="min-h-screen bg-[var(--canvas)]">
+      <header class="h-16 border-b border-[var(--border)] bg-white"><div class="mx-auto flex h-full max-w-[1500px] items-center px-6"><strong class="text-[var(--accent)]">ATIW Moodle</strong></div></header>
+      <div class="mx-auto max-w-[1500px] px-6 py-6">
+        <h1 class="mb-5">Klassenübersicht – Sitzplan</h1>
+        <div class="grid gap-5 xl:grid-cols-[220px_minmax(620px,1fr)_320px]">
+          <aside class="border border-[var(--border)] bg-white p-4">
+            <label class="mb-2 block text-xs font-bold text-muted">Klasse</label>
+            <select v-model="seatingClass" class="field"><option v-for="schoolClass in classes" :key="schoolClass.id" :value="schoolClass.name">{{ schoolClass.name }}</option></select>
+            <h2 class="mb-3 mt-5">Schüler ({{ seatingStudents.length }})</h2>
+            <div class="max-h-[590px] space-y-1 overflow-y-auto">
+              <div v-for="student in seatingStudents" :key="student.id" :draggable="isTeacherRole" @dragstart="dragStudent($event, student.id)" :class="['flex items-center gap-2 border-b border-[var(--border)] py-2', studentHasAbsence(student.name) ? 'opacity-50' : '']">
+                <div class="flex h-8 w-8 items-center justify-center bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]">{{ student.name.split(' ').map(n => n[0]).join('') }}</div>
+                <div><p class="text-sm font-semibold">{{ student.name }}</p><p class="text-xs text-muted">{{ student.className }}</p></div>
+              </div>
+            </div>
+          </aside>
+
+          <section class="border border-[var(--border)] bg-white p-5">
+            <div class="mb-4 flex items-center justify-between"><h2>Sitzplan {{ seatingClass }}</h2><button v-if="isTeacherRole" @click="saveSeating" class="btn btn-primary">Speichern</button></div>
+            <div class="mb-3 border border-[var(--border)] bg-[var(--surface-muted)] py-2 text-center text-xs text-muted">TAFEL</div>
+            <div class="grid grid-cols-4 gap-2">
+              <div v-for="seatNumber in 20" :key="seatNumber" @dragover.prevent @drop="dropStudent($event, seatNumber)" :class="['flex min-h-24 items-center justify-center border p-2', seating[`seat-${seatNumber}`] ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border)] bg-[var(--surface-muted)]']">
+                <template v-if="studentById(seating[`seat-${seatNumber}`])">
+                  <div class="text-center"><div class="mx-auto flex h-10 w-10 items-center justify-center bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]">{{ studentById(seating[`seat-${seatNumber}`]).name.split(' ').map(n => n[0]).join('') }}</div><p class="mt-2 text-xs font-semibold">{{ studentById(seating[`seat-${seatNumber}`]).name }}</p><span v-if="studentHasAbsence(studentById(seating[`seat-${seatNumber}`]).name)" class="badge badge-danger mt-1">Fehlt</span></div>
+                </template>
+                <span v-else class="text-xs text-muted">{{ seatNumber }}</span>
+              </div>
+            </div>
+          </section>
+
+          <aside class="border border-[var(--border)] bg-white p-4">
+            <div class="mb-4 flex items-center justify-between"><h2>Fehlzeiten</h2><button v-if="isTeacherRole" @click="moodleOpen = true" class="btn btn-primary">Eintragen</button></div>
+            <div class="space-y-2"><div v-for="absence in moodleAbsences.filter(item => item.class_name === seatingClass)" :key="absence.id" class="border-b border-[var(--border)] py-3"><p class="text-sm font-semibold">{{ absence.student_name }}</p><p class="mt-1 text-xs text-muted">{{ absence.date }} · {{ absence.reason }}</p><span :class="['badge mt-2', absence.status === 'EXCUSED' ? 'badge-success' : absence.status === 'CONFIRMED' ? 'badge-accent' : 'badge-warning']">{{ absence.status }}</span></div><p v-if="!moodleAbsences.some(item => item.class_name === seatingClass)" class="text-sm text-muted">Keine Fehlzeiten.</p></div>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <main v-if="mode === 'webuntis'" class="min-h-screen bg-white">
+      <template v-if="!isAuthenticated">
+        <div class="mx-auto grid min-h-screen max-w-5xl grid-cols-1 md:grid-cols-2">
+          <section class="border-r border-[var(--border)] bg-[var(--surface-muted)] p-10"><h1>ATIW gGmbH Paderborn</h1><p class="mt-2 text-sm text-muted">WebUntis Login</p></section>
+          <section class="flex items-center justify-center p-8"><form @submit.prevent="login" class="w-full max-w-sm space-y-3 border border-[var(--border)] p-5"><h1>Login</h1><select v-model="loginForm.role" class="field"><option value="student">Schüleransicht</option><option value="teacher">Lehreransicht</option></select><input v-model="loginForm.username" placeholder="Benutzername" class="field"/><input v-model="loginForm.password" type="password" placeholder="Passwort" class="field"/><p v-if="loginError" class="alert alert-danger">{{ loginError }}</p><button class="btn btn-primary w-full">Anmelden</button></form></section>
+        </div>
+      </template>
+      <template v-else>
+        <header class="flex h-14 items-center justify-between border-b border-[var(--border)] px-5"><div><strong>Untis Demo Schule</strong><p class="text-xs text-muted">WebUntis · {{ role === 'teacher' ? 'Lehrkraft' : 'Schüler/in' }}</p></div><button @click="logout" class="btn btn-secondary">Abmelden</button></header>
+        <div class="flex min-h-[calc(100vh-56px)]"><aside class="w-52 shrink-0 border-r border-[var(--border)] p-3"><button v-for="menu in webuntisMenus" :key="menu" @click="activeMenu = menu" :class="['mb-1 w-full border-b border-[var(--border)] px-2 py-2 text-left text-sm', activeMenu === menu ? 'font-bold text-[var(--accent)]' : 'text-muted']">{{ menu }}</button></aside>
+          <main class="flex-1 p-5"><div class="mb-5 flex items-center justify-between"><h1>{{ activeMenu }}</h1><div class="flex gap-2"><button v-if="activeMenu === 'Fehlzeiten' && role === 'teacher'" @click="absenceOpen = true" class="btn btn-primary">Fehlzeit</button><button v-if="activeMenu === 'Stundenplan' && role === 'teacher'" @click="lessonOpen = true" class="btn btn-primary">Stunde</button></div></div>
+            <div v-if="activeMenu === 'Stundenplan'" class="overflow-auto border border-[var(--border)] p-4"><div class="grid grid-cols-[60px_repeat(5,minmax(130px,1fr))] gap-1"><div></div><div v-for="day in days" :key="day" class="p-2 text-center text-xs text-muted">{{ day }}</div><template v-for="time in ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00']" :key="time"><div class="pt-7 pr-2 text-right text-xs text-muted">{{ time }}</div><div v-for="dayIndex in 5" :key="dayIndex" class="min-h-20 border border-[var(--border)] p-1"><div v-if="lessonForDay(dayIndex - 1)" class="h-full border-l-2 border-[var(--accent)] p-2 text-xs"><p class="font-semibold">{{ lessonForDay(dayIndex - 1).subject?.name }}</p><p class="text-muted">{{ lessonForDay(dayIndex - 1).room?.name }}</p></div></div></template></div></div>
+            <div v-if="activeMenu === 'Fehlzeiten'" class="border border-[var(--border)]"><div class="table-shell p-4"><table class="data-table"><thead><tr><th>Datum</th><th>Abwesenheitsgrund</th><th>Status</th><th v-if="role === 'teacher'">Aktion</th></tr></thead><tbody><tr v-for="absence in untisAbsences" :key="absence.id"><td>{{ absence.date }}</td><td><p class="font-semibold">{{ absence.reason }}</p><p class="text-xs text-muted">{{ absence.studentName }} · {{ absence.className }}</p></td><td><span :class="['badge', absence.status === 'EXCUSED' ? 'badge-success' : absence.status === 'CONFIRMED' ? 'badge-accent' : 'badge-warning']">{{ absence.status }}</span></td><td v-if="role === 'teacher'"><button @click="deleteAbsence(absence)" class="btn btn-danger">Löschen</button></td></tr></tbody></table><p v-if="!untisAbsences.length" class="py-10 text-center text-sm text-muted">Keine Abwesenheiten.</p></div></div>
+            <div v-if="activeMenu === 'Klassen'" class="grid gap-3 md:grid-cols-3"><div v-for="schoolClass in classes" :key="schoolClass.id" class="border border-[var(--border)] p-4"><p class="font-semibold">{{ schoolClass.name }}</p><p class="text-xs text-muted">{{ schoolClass.track }}</p></div></div>
+            <div v-if="activeMenu === 'Schüler'" class="border border-[var(--border)] p-4"><input v-model="studentFilter" class="field mb-4" placeholder="Schüler suchen"/><table class="data-table"><thead><tr><th>Schüler</th><th>Klasse</th><th>Richtung</th></tr></thead><tbody><tr v-for="student in visibleStudents" :key="student.id"><td class="font-semibold">{{ student.name }}</td><td>{{ student.className }}</td><td>{{ student.trackCode }}</td></tr></tbody></table></div>
+            <div v-if="activeMenu === 'Unterricht'" class="grid gap-3 md:grid-cols-3"><div v-for="subject in subjects" :key="subject.id" class="border border-[var(--border)] p-4"><p class="font-semibold">{{ subject.name }}</p><p class="text-xs text-muted">{{ subject.shortName }}</p></div></div>
+          </main>
+        </div>
+      </template>
+    </main>
   </div>
 </template>
