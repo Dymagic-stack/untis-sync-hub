@@ -724,9 +724,45 @@ function navigateToSwagger() {
 
     <main v-if="mode === 'webuntis'" class="min-h-screen bg-white">
       <template v-if="!isAuthenticated">
-        <div class="mx-auto grid min-h-screen max-w-5xl grid-cols-1 md:grid-cols-2">
-          <section class="border-r border-[var(--border)] bg-[var(--surface-muted)] p-10"><h1>ATIW gGmbH Paderborn</h1><p class="mt-2 text-sm text-muted">WebUntis Login</p></section>
-          <section class="flex items-center justify-center p-8"><form @submit.prevent="login" class="w-full max-w-sm space-y-3 border border-[var(--border)] p-5"><h1>Login</h1><select v-model="loginForm.role" class="field"><option value="student">Schüleransicht</option><option value="teacher">Lehreransicht</option></select><input v-model="loginForm.username" placeholder="Benutzername" class="field"/><input v-model="loginForm.password" type="password" placeholder="Passwort" class="field"/><p v-if="loginError" class="alert alert-danger">{{ loginError }}</p><button class="btn btn-primary w-full">Anmelden</button></form></section>
+        <div class="grid min-h-screen grid-cols-[64px_1fr] bg-white">
+          <aside class="border-r border-[var(--border)] bg-[var(--surface-muted)] py-4">
+            <div class="mx-auto flex h-10 w-10 items-center justify-center border border-[var(--border)] bg-[#8b2f1f] text-lg font-bold text-white">un</div>
+            <div class="mt-8 border-l-2 border-[#ef4b4b] bg-[#fff4f4] py-3 text-center"><span class="inline-block h-4 w-4 border-2 border-[#ef4b4b]"></span></div>
+          </aside>
+
+          <div class="grid min-h-screen grid-cols-1 lg:grid-cols-[1fr_430px]">
+            <section class="px-10 py-14 lg:px-16">
+              <p class="text-sm text-muted">Heute {{ new Intl.DateTimeFormat('de-DE').format(new Date()) }}</p>
+              <h1 class="mt-12 text-xl">ATIW gGmbH Paderborn</h1>
+              <button type="button" class="mt-3 border-b border-transparent text-sm text-muted hover:border-[var(--text-muted)]">Schule wechseln</button>
+            </section>
+
+            <section class="flex min-h-[620px] items-center justify-center border-l border-[var(--border)] px-8 py-12">
+              <form @submit.prevent="login" class="w-full max-w-[300px]">
+                <div class="mb-10 text-right"><p class="text-2xl font-bold leading-none text-[var(--accent)]">ATIW</p><p class="text-sm font-bold text-[var(--accent)]">Berufskolleg</p></div>
+                <h1 class="mb-5 text-center text-xl font-normal text-muted">Login</h1>
+
+                <button type="button" class="mb-8 flex w-full items-center justify-center gap-3 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm text-[var(--text)]"><span class="inline-flex h-5 w-5 items-center justify-center bg-[#f35325] text-xs font-bold text-white">O</span>Office 365 Anmeldung</button>
+
+                <div class="mb-7 flex items-center gap-3 text-xs text-muted"><span class="h-px flex-1 bg-[var(--border)]"></span>oder<span class="h-px flex-1 bg-[var(--border)]"></span></div>
+
+                <label class="mb-1 block text-xs font-semibold text-[#e84a3c]">Rolle</label>
+                <select v-model="loginForm.role" class="field mb-3"><option value="student">Schüleransicht</option><option value="teacher">Lehreransicht</option></select>
+
+                <label class="mb-1 block text-xs font-semibold text-[#e84a3c]">Benutzername</label>
+                <div class="flex border-b border-[var(--border)]"><input v-model="loginForm.username" autocomplete="username" class="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm outline-none"/><span class="px-2 py-2 text-[var(--accent)]" aria-hidden="true">⌖</span></div>
+
+                <label class="mb-1 mt-5 block text-xs font-semibold text-[#e84a3c]">Passwort</label>
+                <input v-model="loginForm.password" type="password" autocomplete="current-password" class="field" placeholder="Passwort" />
+
+                <p v-if="loginError" class="alert alert-danger mt-3">{{ loginError }}</p>
+                <button :disabled="loginForm.password === ''" class="mt-5 w-full border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 text-sm text-muted disabled:opacity-70">Login</button>
+                <button type="button" class="mt-4 w-full text-xs text-[var(--text)] underline">Passwort vergessen?</button>
+
+                <div class="mt-12 flex items-center justify-center gap-3 text-xs text-muted"><button type="button" class="border border-[var(--border)] px-3 py-1.5">Impressum</button><button type="button" class="border border-[var(--border)] px-3 py-1.5">Datenschutzerklärung</button></div>
+              </form>
+            </section>
+          </div>
         </div>
       </template>
       <template v-else>
