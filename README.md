@@ -16,7 +16,6 @@ Laravel-/Vue-Anwendung zur Validierung, Dokumentation und Delta-Erkennung von Fe
 # Optional: festen Schlüssel zwischen Restarts verwenden
 $env:APP_KEY = "base64:..."
 
-# APP_URL bei anderer Domain ersetzen
 docker compose up --build -d
 ```
 
@@ -24,10 +23,9 @@ Der Container erstellt die SQLite-Datenbank bei jedem Start automatisch und füh
 
 Nach dem Start:
 
-- SSO-Gateway (Startpunkt): <http://localhost:10010>
-- Sync-Hub direkt: <http://localhost:8080>
-- WebUntis Mock direkt: <http://localhost:8081>
-- Moodle Mock direkt: <http://localhost:8082>
+- Sync-Hub: <http://localhost:8080>
+- WebUntis Mock: <http://localhost:8081>
+- Moodle Mock: <http://localhost:8082>
 - Mock-API: <http://localhost:8000>
 
 Stoppen:
@@ -67,67 +65,27 @@ node openuntis-mock/mock-server.cjs
 
 Für einen produktiven Host müssen `APP_URL`, `APP_KEY` und `MOCK_API_URL` gesetzt werden. Die SQLite-Datenbank muss persistent gemountet oder durch eine andere Laravel-kompatible Datenbank ersetzt werden.
 
-## SSO-Gateway (Reverse Proxy)
+## Online bereitstellen
 
-Neu im Projekt ist ein dedizierter Reverse-Proxy-Service unter `sso-gateway/`, der die Rolle zentral durchsetzt:
+Das Repository enthält `render.yaml` mit separaten Services für Sync-Hub, WebUntis-Mock, Moodle-Mock und OpenUntis-Mock.
 
-- Lehrkraft: Zugriff auf `/sync-hub`, `/webuntis`, `/moodle`
-- Schüler/in: Zugriff auf `/webuntis`, `/moodle`, aber kein Zugriff auf `/sync-hub`
-
-Lokal läuft der Gateway in `SSO_MODE=mock` (einfaches Login-Formular).
-
-Für Produktion ist `SSO_MODE=entra-header` vorgesehen. In diesem Modus erwartet der Gateway Identitätsinformationen in vorgeschalteten Request-Headern (z. B. aus einem EntraID-geschützten Edge/Ingress), u. a.:
-
-- `x-ms-client-principal-name` oder `x-forwarded-email`
-- optional Rollen/Gruppen über `x-entra-roles` oder `x-entra-groups`
-
-Lehrer-Gruppen können über `ENTRA_TEACHER_GROUP_IDS` (CSV) gesetzt werden.
-
-## Online bereitstellen ohne lokale Installation
-
-Wenn auf dem lokalen Gerät keine ausführbaren Dateien installiert werden dürfen, kann das Projekt direkt aus GitHub auf Render bereitgestellt werden.
-
-Voraussetzung:
-
-- Das Repository enthält `render.yaml` im Root.
-
-Deployment in Render (nur Browser):
+Deploy-Schritte:
 
 1. In Render: **New +** -> **Blueprint** wählen.
-2. GitHub-Repository `Dymagic-stack/untis-sync-hub` verbinden.
-3. `render.yaml` auswählen und Deployment starten.
-
-Dabei werden zwei Services erstellt:
-
-- `openuntis-mock` als öffentliche Docker-Web-App (Free-Plan-kompatibel)
-- `untis-sync-hub` als öffentliche Web-App
-- `untis-sync-runner` als öffentliche Docker-Web-App, die den Sync-Endpunkt periodisch aufruft
+2. Das GitHub-Repository verbinden.
+3. `render.yaml` auswählen und das Deployment starten.
 
 Hinweis zum Free-Tier:
 
-- Render Free unterstützt keine Persistent Disks. SQLite-Daten sind daher nicht dauerhaft und können bei Redeploy/Neustart verloren gehen.
-- Bei Docker-Services in Unterordnern muss im Blueprint `dockerContext` gesetzt sein (z. B. `./openuntis-mock`, `./sync-runner`).
-- Der Hub sollte `MOCK_API_URL` auf die öffentliche Mock-URL setzen (`https://openuntis-mock.onrender.com`).
-- Für den Hub sollte `SESSION_DRIVER=file` genutzt werden, sofern keine `sessions`-Tabelle vorhanden ist.
-- `APP_KEY` muss im Laravel-Format `base64:...` vorliegen; der EntryPoint setzt bei Bedarf automatisch einen gültigen Schlüssel.
-
-Nach erfolgreichem Deploy ist die Anwendung über die Render-URL des Services `untis-sync-hub` erreichbar.
+- Render Free unterstützt keine Persistent Disks. SQLite-Daten können bei Redeploy/Neustart verloren gehen.
+- Der Sync-Hub muss `MOCK_API_URL` auf die öffentliche Mock-URL setzen (`https://openuntis-mock.onrender.com`).
+- Für die Laravel-Services sollte `SESSION_DRIVER=file` verwendet werden.
+- `APP_KEY` muss im Laravel-Format `base64:...` vorliegen.
 
 ## Sync-Container in Render testen
 
-Der Service `untis-sync-runner` ruft automatisch alle 5 Minuten (`SYNC_INTERVAL_MS=300000`) den Endpunkt `/api/sync-hub/sync` von `untis-sync-hub` auf.
-
-Prüfen:
-
-1. In Render den Service `untis-sync-runner` öffnen.
-2. Logs kontrollieren: Es sollten regelmäßige `Sync POST ... -> 200` Einträge erscheinen.
-3. Optional `SYNC_INTERVAL_MS` reduzieren (z. B. `60000`) für schnellere Testzyklen.
+Der Service `untis-sync-runner` ruft alle 5 Minuten (`SYNC_INTERVAL_MS=300000`) den Endpunkt `/api/sync-hub/sync` des Sync-Hubs auf.
 
 ## Swagger API-Dokumentation
 
 Swagger-UI ist unter `/swagger` verfügbar und lädt die OpenAPI-Spezifikation aus `/openapi.json`.
-
-Beispiele:
-
-- Lokale Entwicklung: `http://localhost:8000/swagger`
-- Render: `https://<deine-app-domain>/swagger`

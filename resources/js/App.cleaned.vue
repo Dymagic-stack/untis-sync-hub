@@ -4,21 +4,13 @@ import { computed, onMounted, ref, watch } from 'vue'
 const runtimeConfig = window.ATIW_CONFIG || {}
 const validModes = ['sync', 'moodle', 'webuntis']
 const initialMode = validModes.includes(runtimeConfig.frontendMode) ? runtimeConfig.frontendMode : 'webuntis'
-const ssoRole = ['teacher', 'student'].includes(runtimeConfig.ssoRole) ? runtimeConfig.ssoRole : null
-const ssoLocked = Boolean(runtimeConfig.ssoLocked)
-const ssoCanAccessSync = runtimeConfig.ssoCanAccessSync !== false
 
-const appUrls = {
-  sync: runtimeConfig.syncHubUrl || '',
-  moodle: runtimeConfig.moodleUrl || '',
-  webuntis: runtimeConfig.webuntisUrl || '',
-}
 const appLogoUrl = runtimeConfig.appLogoUrl || ''
 
 const mode = ref(initialMode)
-const isAuthenticated = ref(Boolean(ssoRole && initialMode === 'webuntis'))
-const role = ref(ssoRole || 'student')
-const loginForm = ref({ username: '', password: '', role: ssoRole || 'student' })
+const isAuthenticated = ref(false)
+const role = ref('student')
+const loginForm = ref({ username: '', password: '', role: 'student' })
 const loginError = ref('')
 const api = (runtimeConfig.apiBaseUrl || '/api/sync-hub').replace(/\/$/, '')
 const activeMenu = ref('Stundenplan')
@@ -60,7 +52,7 @@ const syncNavItems = [
 ]
 
 const isTeacherRole = computed(() => role.value === 'teacher')
-const canAccessSyncHub = computed(() => ssoCanAccessSync)
+const canAccessSyncHub = computed(() => true)
 
 function syncAuthHeaders() {
   const token = sessionStorage.getItem(syncTokenKey)
@@ -71,11 +63,6 @@ function syncAuthHeaders() {
 }
 
 async function checkSyncSession() {
-  if (!canAccessSyncHub.value) {
-    syncAuthenticated.value = false
-    return false
-  }
-
   if (mode.value !== 'sync') {
     syncAuthenticated.value = true
     return true
@@ -168,12 +155,6 @@ async function loadData() {
 }
 
 onMounted(async () => {
-  if (ssoRole && mode.value === 'webuntis') {
-    role.value = ssoRole
-    loginForm.value.role = ssoRole
-    isAuthenticated.value = true
-  }
-
   const hasSyncAccess = await checkSyncSession()
   if (mode.value !== 'sync' || hasSyncAccess) {
     await loadData()
@@ -572,58 +553,16 @@ function login() {
 }
 
 function logout() {
-  if (ssoLocked) {
-    window.location.assign('/logout')
-    return
-  }
-
   isAuthenticated.value = false
-  loginForm.value = { username: '', password: '', role: ssoRole || role.value }
+  loginForm.value = { username: '', password: '', role: 'student' }
 }
 
 function navigateTo(targetMode) {
-  if (targetMode === 'sync' && !canAccessSyncHub.value) {
-    notice.value = 'Für diese Rolle ist der Sync-Hub gesperrt.'
-    return
-  }
-
-  if (ssoLocked) {
-    const ssoPaths = {
-      sync: '/sync-hub/',
-      webuntis: '/webuntis/',
-      moodle: '/moodle/',
-    }
-    const targetPath = ssoPaths[targetMode]
-    if (targetPath) {
-      window.location.assign(targetPath)
-      return
-    }
-  }
-
-  const targetUrl = appUrls[targetMode]
-  if (targetUrl) {
-    window.location.assign(targetUrl)
-    return
-  }
   mode.value = targetMode
 }
 
 function navigateToSwagger() {
-  if (ssoLocked) {
-    window.location.assign('/sync-hub/swagger')
-    return
-  }
-
-  const hubUrl = appUrls.sync || ''
-  if (hubUrl) {
-    window.location.assign(`${hubUrl.replace(/\/$/, '')}/swagger`)
-    return
-  }
   window.location.assign('/swagger')
-}
-
-function navigateToSsoLogin() {
-  window.location.assign('/login')
 }
 </script>
 
@@ -642,7 +581,7 @@ function navigateToSsoLogin() {
       </div>
 
       <div v-else-if="canAccessSyncHub" class="flex min-h-screen flex-col md:flex-row">
-        <aside :class="['relative bg-[#0F1E36] px-3 py-5 text-slate-100 transition-all duration-200', syncDrawerCollapsed ? 'md:w-20' : 'md:w-60', 'w-full md:shrink-0']">
+        <aside :class="['relative bg-[#0B2F5B] px-3 py-5 text-slate-100 transition-all duration-200', syncDrawerCollapsed ? 'md:w-20' : 'md:w-60', 'w-full md:shrink-0']">
           <button
             @click="syncDrawerCollapsed = !syncDrawerCollapsed"
             class="absolute -right-3 top-6 hidden h-7 w-7 items-center justify-center rounded-full border border-slate-300 bg-white text-sm font-bold text-slate-700 shadow md:flex"
@@ -670,7 +609,7 @@ function navigateToSsoLogin() {
               :class="[
                 'flex w-full items-center rounded-lg px-4 py-3 text-left text-[15px] font-medium transition',
                 syncDrawerCollapsed ? 'justify-center gap-0' : 'gap-3.5',
-                syncSection === item.key ? 'bg-white/10' : 'text-slate-200/90 hover:bg-white/5'
+                syncSection === item.key ? 'border-l-4 border-[#78A9D6] bg-[#174F86]' : 'text-slate-200/90 hover:bg-[#174F86]/60'
               ]"
             >
               <span class="text-xl">{{ item.icon }}</span>
@@ -689,22 +628,22 @@ function navigateToSsoLogin() {
               <span class="text-xl">▦</span>
               <span v-if="!syncDrawerCollapsed" class="whitespace-nowrap">Moodle Mock</span>
             </button>
-            <button @click="logoutSyncHub" :class="['mt-4 flex w-full items-center rounded-lg px-4 py-3 text-left text-[15px] font-medium text-red-200 hover:bg-red-500/10', syncDrawerCollapsed ? 'justify-center gap-0' : 'gap-3.5']">
+            <button @click="logoutSyncHub" :class="['mt-4 flex w-full items-center rounded-lg px-4 py-3 text-left text-[15px] font-medium text-slate-200 hover:bg-[#174F86]/70', syncDrawerCollapsed ? 'justify-center gap-0' : 'gap-3.5']">
               <span class="text-xl">↩</span>
               <span v-if="!syncDrawerCollapsed" class="whitespace-nowrap">Logout</span>
             </button>
           </div>
         </aside>
 
-        <section class="flex-1 border-l border-slate-200 bg-[#F4F7FA]">
-          <header class="flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-8 py-3">
+        <section class="flex-1 border-l border-[#D7E2EE] bg-[#EEF4F9]">
+          <header class="flex h-16 items-center justify-between gap-4 border-b border-[#D7E2EE] bg-white px-8 py-3">
             <div></div>
             <div class="flex items-center gap-4">
-              <div class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-1.5 text-sm font-medium text-emerald-700">
-                <span class="h-2.5 w-2.5 rounded-full bg-emerald-600"></span>
+              <div class="inline-flex items-center gap-2 rounded-full border border-[#C6D8EA] bg-[#EDF5FC] px-4 py-1.5 text-sm font-medium text-[#004B87]">
+                <span class="h-2.5 w-2.5 rounded-full bg-[#2474B5]"></span>
                 <span>Verbunden (Render)</span>
               </div>
-              <button @click="triggerSync" class="rounded-lg bg-[#3B669B] px-5 py-2 text-sm font-medium text-white hover:bg-[#2B507E]">Sync jetzt starten</button>
+              <button @click="triggerSync" class="rounded-lg bg-[#004B87] px-5 py-2 text-sm font-medium text-white hover:bg-[#003866]">Sync jetzt starten</button>
             </div>
           </header>
 
@@ -712,28 +651,28 @@ function navigateToSsoLogin() {
             <h1 class="mb-6 text-2xl font-bold text-slate-900">{{ syncSection === 'dashboard' ? 'Dashboard' : syncSection === 'deltas' ? 'Deltas' : 'Sync-Logs' }}</h1>
 
             <section v-if="syncSection === 'dashboard'" class="grid gap-4 md:grid-cols-3">
-              <article class="rounded-xl border border-slate-200 bg-white p-6">
-                <p class="mb-2 text-sm font-medium text-slate-700">Offene Deltas</p>
-                <p class="text-3xl font-bold text-slate-900">{{ openDeltaCount }}</p>
+              <article class="rounded-xl border border-[#CBDCEC] border-t-4 border-t-[#004B87] bg-white p-6 shadow-sm">
+                <p class="mb-2 text-sm font-medium text-[#4A6480]">Offene Deltas</p>
+                <p class="text-3xl font-bold text-[#004B87]">{{ openDeltaCount }}</p>
               </article>
-              <article class="rounded-xl border border-slate-200 bg-white p-6">
-                <p class="mb-2 text-sm font-medium text-slate-700">Synchronisiert</p>
-                <p class="text-3xl font-bold text-slate-900">{{ syncedCount }}</p>
+              <article class="rounded-xl border border-[#CBDCEC] border-t-4 border-t-[#2474B5] bg-white p-6 shadow-sm">
+                <p class="mb-2 text-sm font-medium text-[#4A6480]">Synchronisiert</p>
+                <p class="text-3xl font-bold text-[#2474B5]">{{ syncedCount }}</p>
               </article>
-              <article class="rounded-xl border border-slate-200 bg-white p-6">
-                <p class="mb-2 text-sm font-medium text-slate-700">Letzter Abgleich</p>
-                <p class="text-3xl font-bold text-slate-900">{{ lastSyncLabel }}</p>
+              <article class="rounded-xl border border-[#CBDCEC] border-t-4 border-t-[#78A9D6] bg-white p-6 shadow-sm">
+                <p class="mb-2 text-sm font-medium text-[#4A6480]">Letzter Abgleich</p>
+                <p class="text-3xl font-bold text-[#315F86]">{{ lastSyncLabel }}</p>
               </article>
             </section>
 
-            <section v-if="syncSection === 'dashboard' || syncSection === 'deltas'" class="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
-              <div class="border-b border-slate-200 px-6 py-4">
+            <section v-if="syncSection === 'dashboard' || syncSection === 'deltas'" class="mt-6 overflow-hidden rounded-xl border border-[#CBDCEC] bg-white shadow-sm">
+              <div class="border-b border-[#D7E2EE] px-6 py-4">
                 <h2 class="text-lg font-semibold text-slate-900">Erkannte Abweichungen (Deltas)</h2>
               </div>
 
               <div class="overflow-auto">
                 <table class="min-w-full text-left text-sm text-slate-800">
-                  <thead class="border-b border-slate-200 bg-slate-50/50 text-xs font-semibold text-slate-700">
+                  <thead class="border-b border-[#D7E2EE] bg-[#EDF4FA] text-xs font-semibold text-[#315F86]">
                     <tr>
                       <th class="px-6 py-3.5">Pseudonym-ID</th>
                       <th class="px-6 py-3.5">Klasse</th>
@@ -743,18 +682,18 @@ function navigateToSsoLogin() {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="row in visibleSyncRows" :key="row.id" @click="openSyncDetails(row)" class="cursor-pointer border-b border-slate-100 text-sm text-slate-800 transition hover:bg-slate-50 last:border-0">
+                    <tr v-for="row in visibleSyncRows" :key="row.id" @click="openSyncDetails(row)" class="cursor-pointer border-b border-[#E7EEF5] text-sm text-slate-800 transition hover:bg-[#F4F8FC] last:border-0">
                       <td class="px-6 py-4">{{ row.pseudo }}</td>
                       <td class="px-6 py-4">{{ row.className }}</td>
                       <td class="px-6 py-4">{{ row.period }}</td>
                       <td class="px-6 py-4">
                         <span :class="[
                             'inline-flex min-w-[132px] justify-center rounded-full px-3.5 py-1 text-xs font-semibold text-white',
-                            row.status === 'Nur WebUntis' ? 'bg-[#2EA067]' : row.status === 'Nur Moodle' ? 'bg-[#2D6EA0]' : row.status === 'Statusabweichung' ? 'bg-[#D9822B]' : 'bg-[#4A8B6F]'
+                            row.status === 'Nur WebUntis' ? 'bg-[#2474B5]' : row.status === 'Nur Moodle' ? 'bg-[#004B87]' : row.status === 'Statusabweichung' ? 'bg-[#4F86B5]' : 'bg-[#78A9D6]'
                         ]">{{ row.status }}</span>
                       </td>
                       <td class="px-6 py-4">
-                        <button @click.stop="navigateTo(row.targetMode)" class="inline-flex items-center gap-1.5 font-medium hover:text-blue-700">
+                        <button @click.stop="navigateTo(row.targetMode)" class="inline-flex items-center gap-1.5 font-medium text-[#004B87] hover:text-[#003866]">
                           {{ row.targetText }} <span aria-hidden="true">→</span>
                         </button>
                       </td>
@@ -851,7 +790,6 @@ function navigateToSsoLogin() {
             <div class="text-xl font-black text-[#004b87]">ATIW Moodle</div>
             <nav class="flex gap-6 text-sm"><span>Dashboard</span><span>Meine Kurse</span><span class="border-b-2 border-sky-500 pb-5 pt-5 font-bold text-sky-800">Kursbereich</span><span>Teilnehmer</span><span class="text-slate-400">Bewertungen</span></nav>
           </div>
-          <div class="flex gap-2"><button v-if="canAccessSyncHub" @click="navigateTo('sync')" class="rounded border px-3 py-2 text-sm">Zum Sync-Hub</button><button @click="navigateTo('webuntis')" class="rounded border px-3 py-2 text-sm">Zu WebUntis</button></div>
         </div>
       </header>
 
@@ -908,7 +846,7 @@ function navigateToSsoLogin() {
     </main>
 
     <template v-else-if="mode === 'webuntis'">
-      <template v-if="!isAuthenticated && !ssoLocked">
+      <template v-if="!isAuthenticated">
         <main class="grid min-h-screen md:grid-cols-2">
           <section class="bg-slate-100 p-8 md:p-12">
             <div class="mb-10 flex items-center gap-3">
@@ -936,17 +874,8 @@ function navigateToSsoLogin() {
           </section>
         </main>
       </template>
-      <template v-else-if="!isAuthenticated && ssoLocked">
-        <main class="flex min-h-screen items-center justify-center bg-white p-6">
-          <div class="w-full max-w-xl rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center">
-            <h2 class="text-xl font-bold text-slate-800">SSO-Sitzung erforderlich</h2>
-            <p class="mt-3 text-sm text-slate-600">Bitte melde dich über das zentrale SSO-Gateway an.</p>
-            <button @click="navigateToSsoLogin" class="mt-5 rounded bg-slate-700 px-5 py-2 text-sm font-bold text-white">Zum SSO-Login</button>
-          </div>
-        </main>
-      </template>
       <template v-else>
-      <header class="flex h-16 items-center justify-between border-b bg-white px-3 md:px-5"><div class="flex items-center gap-3"><div class="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-600 font-black text-white">WU</div><div><p class="text-sm font-bold">Untis Demo Schule</p><p class="text-xs text-slate-500">WebUntis · {{ role === 'teacher' ? 'Lehrkraft' : 'Schüler/in' }}</p></div></div><div class="flex items-center gap-2"><button @click="mobileMenuOpen = !mobileMenuOpen" class="rounded border px-3 py-2 text-xs font-bold md:hidden">Menü</button><button v-if="canAccessSyncHub" @click="navigateTo('sync')" class="rounded bg-sky-600 px-3 py-2 text-xs font-bold text-white md:px-4 md:text-sm">Sync-Hub</button><button @click="navigateTo('moodle')" class="hidden rounded border px-4 py-2 text-sm font-bold md:block">Moodle</button><button @click="logout" class="rounded border px-3 py-2 text-xs font-bold md:text-sm">Abmelden</button></div></header>
+      <header class="flex h-16 items-center justify-between border-b bg-white px-3 md:px-5"><div class="flex items-center gap-3"><div class="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-600 font-black text-white">WU</div><div><p class="text-sm font-bold">Untis Demo Schule</p><p class="text-xs text-slate-500">WebUntis · {{ role === 'teacher' ? 'Lehrkraft' : 'Schüler/in' }}</p></div></div><div class="flex items-center gap-2"><button @click="mobileMenuOpen = !mobileMenuOpen" class="rounded border px-3 py-2 text-xs font-bold md:hidden">Menü</button><button @click="logout" class="rounded border px-3 py-2 text-xs font-bold md:text-sm">Abmelden</button></div></header>
       <div class="flex min-h-[calc(100vh-64px)] flex-col md:flex-row"><aside :class="['border-r bg-white p-3 md:w-56 md:shrink-0', mobileMenuOpen ? 'block' : 'hidden md:block']"><button v-for="menu in webuntisMenus" :key="menu" @click="activeMenu = menu; mobileMenuOpen = false" :class="['mb-1 w-full rounded px-3 py-2 text-left', activeMenu === menu ? 'bg-orange-50 font-bold text-orange-700' : 'text-slate-600']">{{ menu }}</button></aside><main class="flex-1 p-4 md:p-5"><div class="mb-5 flex items-center justify-between gap-2"><h1 class="text-xl font-bold md:text-2xl">{{ activeMenu }}</h1><div class="flex gap-2"><button v-if="activeMenu === 'Fehlzeiten' && role === 'teacher'" @click="absenceOpen = true" class="rounded bg-orange-600 px-3 py-2 text-xs font-bold text-white md:text-sm">Fehlzeit</button><button v-if="activeMenu === 'Stundenplan' && role === 'teacher'" @click="lessonOpen = true" class="rounded bg-orange-600 px-3 py-2 text-xs font-bold text-white md:text-sm">Stunde</button></div></div>
         <div v-if="activeMenu === 'Stundenplan'" class="overflow-auto rounded-2xl bg-slate-100 p-3">
           <div class="grid grid-cols-[60px_repeat(5,minmax(140px,1fr))] gap-2">
@@ -975,7 +904,7 @@ function navigateToSsoLogin() {
             <button class="text-slate-300" aria-label="Nächster Zeitraum">→</button>
             <input v-model="untisAbsenceSearch" placeholder="Select…" class="ml-2 w-52 rounded border px-3 py-2 text-xs"/>
             <select v-model="untisClassFilter" class="ml-2 rounded border px-3 py-2 text-xs"><option>Alle</option><option v-for="schoolClass in classes" :key="schoolClass.id" :value="schoolClass.name">{{ schoolClass.name }}</option></select>
-            <select v-model="untisStatusFilter" class="ml-2 rounded border px-3 py-2 text-xs"><option>Alle</option><option value="UNCONFIRMED">UNCONFIRMED</option><option value="CONFIRMED">CONFIRMED</option><option value="EXCUSED">EXCUSED</option></select>
+            <select v-model="untisStatusFilter" class="ml-2 rounded border px-3 py-2 text-xs"><option>Alle</option><option value="UNCONFIRMED">UNCONFIRMED</option><option value="CONFIRMED">CONFIRMED</option><option value="EXCUSED">Entschuldigt</option></select>
             <div class="ml-auto flex items-center gap-3 text-slate-400"><button class="rounded border px-2 py-1 text-xs">▤</button><button class="rounded border px-2 py-1 text-xs">▧</button><button class="rounded border px-2 py-1 text-xs">▣</button></div>
           </div>
 

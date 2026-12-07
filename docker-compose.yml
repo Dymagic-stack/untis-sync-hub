@@ -12,9 +12,6 @@ services:
       APP_URL: "${APP_URL:-http://localhost:8080}"
       APP_TITLE: "ATIW Sync Hub"
       APP_FRONTEND_MODE: sync
-      SYNC_HUB_URL: "http://localhost:10010/sync-hub"
-      WEBUNTIS_URL: "http://localhost:10010/webuntis"
-      MOODLE_URL: "http://localhost:10010/moodle"
       DB_CONNECTION: sqlite
       CACHE_STORE: database
       SESSION_DRIVER: file
@@ -39,9 +36,6 @@ services:
       APP_URL: "http://localhost:8081"
       APP_TITLE: "ATIW WebUntis"
       APP_FRONTEND_MODE: webuntis
-      SYNC_HUB_URL: "http://localhost:10010/sync-hub"
-      WEBUNTIS_URL: "http://localhost:10010/webuntis"
-      MOODLE_URL: "http://localhost:10010/moodle"
       DB_CONNECTION: sqlite
       CACHE_STORE: database
       SESSION_DRIVER: file
@@ -49,7 +43,6 @@ services:
       MOCK_API_URL: http://openuntis:8000
     depends_on:
       - openuntis
-      - sync-hub
 
   moodle:
     build:
@@ -64,9 +57,6 @@ services:
       APP_URL: "http://localhost:8082"
       APP_TITLE: "ATIW Moodle"
       APP_FRONTEND_MODE: moodle
-      SYNC_HUB_URL: "http://localhost:10010/sync-hub"
-      WEBUNTIS_URL: "http://localhost:10010/webuntis"
-      MOODLE_URL: "http://localhost:10010/moodle"
       DB_CONNECTION: sqlite
       CACHE_STORE: database
       SESSION_DRIVER: file
@@ -74,7 +64,6 @@ services:
       MOCK_API_URL: http://openuntis:8000
     depends_on:
       - openuntis
-      - sync-hub
 
   openuntis:
     build:
@@ -82,24 +71,6 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
-
-  sso-gateway:
-    build:
-      context: ./sso-gateway
-      dockerfile: Dockerfile
-    ports:
-      - "10010:10010"
-    environment:
-      PORT: 10010
-      SSO_MODE: mock
-      SSO_SESSION_SECRET: "${SSO_SESSION_SECRET:-atiw-local-dev-secret}"
-      SYNC_HUB_URL: http://sync-hub
-      WEBUNTIS_URL: http://webuntis
-      MOODLE_URL: http://moodle
-    depends_on:
-      - sync-hub
-      - webuntis
-      - moodle
 
 volumes:
   sync_hub_sqlite_data:
