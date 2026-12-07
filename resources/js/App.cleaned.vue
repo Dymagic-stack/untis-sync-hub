@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch, onBeforeUnmount } from 'vue'
 
 const runtimeConfig = window.ATIW_CONFIG || {}
 const validModes = ['sync', 'moodle', 'webuntis']
@@ -155,13 +155,24 @@ async function loadData() {
   }
 }
 
+function handleModalKeydown(event) {
+  if (event.key === 'Escape' && selectedSyncRow.value) {
+    closeSyncDetails()
+  }
+}
+
 onMounted(async () => {
+  window.addEventListener('keydown', handleModalKeydown)
   const hasSyncAccess = await checkSyncSession()
   if (mode.value !== 'sync' || hasSyncAccess) {
     await loadData()
   }
   await loadSeating()
   if (!Object.keys(seating.value).length) seating.value = initialSeatMap()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleModalKeydown)
 })
 
 const visibleStudents = computed(() => {
@@ -650,6 +661,11 @@ async function saveUntisAbsence(event) {
     notice.value = 'WebUntis-Fehlzeit geändert.'
   }
 }
+
+function closeSyncDetails() {
+  selectedSyncRow.value = null
+  reminderNotice.value = ''
+}
 </script>
 
 <template>
@@ -758,7 +774,7 @@ async function saveUntisAbsence(event) {
 
     <div v-if="selectedSyncRow" @click.self="closeSyncDetails" class="modal-backdrop">
       <div class="modal">
-        <div class="mb-5 flex items-start justify-between gap-3"><div><h2>Delta-Detail</h2><p class="mt-1 text-xs text-muted">Pseudonym-ID: {{ selectedSyncRow.pseudo }}</p></div><button @click="closeSyncDetails" class="btn btn-secondary">Schließen</button></div>
+        <div class="mb-5 flex items-start justify-between gap-3"><div><h2>Delta-Detail</h2><p class="mt-1 text-xs text-muted">Pseudonym-ID: {{ selectedSyncRow.pseudo }}</p></div><button type="button" @click.stop="closeSyncDetails" class="btn btn-secondary">Schließen</button></div>
         <div class="grid gap-3 rounded-md bg-[var(--color-surface-muted)] p-4 text-sm md:grid-cols-2"><p><span class="font-semibold">Klasse:</span> {{ selectedSyncRow.className }}</p><p><span class="font-semibold">Zeitraum:</span> {{ selectedSyncRow.period }}</p><p><span class="font-semibold">Student/in:</span> {{ selectedSyncRow.studentName || 'n/a' }}</p><p><span class="font-semibold">Szenario:</span> {{ selectedSyncRow.status }}</p><p><span class="font-semibold">WebUntis Status:</span> {{ selectedSyncRow.webuntisStatus || 'fehlt' }}</p><p><span class="font-semibold">Moodle Status:</span> {{ selectedSyncRow.moodleStatus || 'fehlt' }}</p></div>
         <div class="alert alert-warning mt-3">{{ syncDeviationSummary(selectedSyncRow) }}</div>
         <div class="mt-5 flex items-center justify-end"><button @click="navigateTo(selectedSyncRow.targetMode)" class="btn btn-primary">Zur Zielplattform</button></div>
