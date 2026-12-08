@@ -940,10 +940,13 @@ function closeSyncDetails() {
             <img :src="syncDrawerCollapsed ? uiIcons.menu : uiIcons.menuOpen" alt="" class="ui-icon" aria-hidden="true" />
           </button>
 
-          <div :class="['sync-sidebar-brand mb-8 flex items-center', syncDrawerCollapsed ? 'justify-center' : 'gap-2 px-1']">
-            <img v-if="appLogoUrl" :src="appLogoUrl" alt="ATIW Logo" class="h-8 w-8 rounded-md object-contain p-1" />
-            <div v-else class="flex h-8 w-8 items-center justify-center rounded-md text-xs font-bold">AT</div>
-            <p v-if="!syncDrawerCollapsed" class="text-lg font-bold tracking-tight">ATIW Sync-Hub</p>
+          <div :class="['sync-sidebar-brand mb-8', syncDrawerCollapsed ? 'is-collapsed' : '']">
+            <img v-if="appLogoUrl" :src="appLogoUrl" alt="ATIW Logo" class="sync-brand-logo" />
+            <div v-else class="sync-brand-fallback">ATIW</div>
+            <div v-if="!syncDrawerCollapsed" class="sync-brand-title-wrap">
+              <p class="sync-brand-kicker">ATIW Plattform</p>
+              <p class="sync-brand-title">Sync Hub</p>
+            </div>
           </div>
 
           <div class="sync-sidebar-nav space-y-1">
