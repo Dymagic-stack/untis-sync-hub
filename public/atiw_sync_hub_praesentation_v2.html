@@ -322,10 +322,10 @@
         <div class="flex items-center gap-2">
           <span class="font-mono font-bold text-xs text-[#1A1D21]">atiw-sync-hub</span>
           <span class="px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider bg-[#F3F4F6] text-[#1A1D21] border border-[#D5D8DE]">
-            SSD ITM A&amp;E Team 3 • Projektabschluss
+            Team 3
           </span>
         </div>
-        <span class="text-[11px] text-[#5A6069]">Maximilian Drescher • Auftraggeber: ATIW Berufskolleg Paderborn</span>
+        <span class="text-[11px] text-[#5A6069]">Projektdemo • ATIW Sync-Hub</span>
       </div>
     </div>
 
@@ -336,7 +336,7 @@
       <button id="toggle-all-btn" type="button" title="Alle Bereiche auf aktueller Folie ein-/ausklappen (Taste E)"
         class="px-3 py-1.5 rounded-md text-xs font-semibold bg-white hover:bg-[#F3F4F6] text-[#1A1D21] border border-[#D5D8DE] transition flex items-center gap-1.5 cursor-pointer">
         <span class="font-mono text-[#E30613] font-bold">▸</span>
-        <span class="hidden sm:inline">Alle öffnen</span>
+        <span class="hidden sm:inline">Öffnen</span>
         <kbd class="hidden md:inline text-[10px] font-mono px-1.5 py-0.5 bg-[#F3F4F6] text-[#5A6069] border border-[#D5D8DE]">E</kbd>
       </button>
 
@@ -391,20 +391,12 @@
             <summary>
               <div>
                 <div class="text-[11px] font-mono font-bold uppercase text-[#E30613]">Rahmendaten</div>
-                <div class="font-bold text-[#1A1D21] text-base">Projekt-Steckbrief &amp; Fachabteilung</div>
+                <div class="font-bold text-[#1A1D21] text-base">Projekt-Steckbrief</div>
               </div>
               <span class="disclosure-chevron">▸</span>
             </summary>
             <div class="disclosure-body pt-3">
               <dl class="space-y-2.5 text-sm">
-                <div class="flex justify-between border-b border-[#F3F4F6] pb-2">
-                  <dt class="text-[#5A6069]">Entwickler</dt>
-                  <dd class="font-bold text-[#1A1D21]">Maximilian Drescher</dd>
-                </div>
-                <div class="flex justify-between border-b border-[#F3F4F6] pb-2">
-                  <dt class="text-[#5A6069]">Fachabteilung</dt>
-                  <dd class="font-bold text-[#1A1D21]">BWI GmbH • SSD ITM A&amp;E Team 3</dd>
-                </div>
                 <div class="flex justify-between border-b border-[#F3F4F6] pb-2">
                   <dt class="text-[#5A6069]">Auftraggeber</dt>
                   <dd class="font-bold text-[#1A1D21]">ATIW Berufskolleg Paderborn</dd>
@@ -429,7 +421,7 @@
           <summary>
             <div class="flex items-center gap-3">
               <span class="px-2 py-0.5 text-xs font-mono font-bold bg-[#1A1D21] text-white">KPIs</span>
-              <span class="font-bold text-[#1A1D21] text-sm sm:text-base">Zentrale Eckdaten auf einen Blick einblenden</span>
+              <span class="font-bold text-[#1A1D21] text-sm sm:text-base">Kernzahlen</span>
             </div>
             <span class="disclosure-chevron">▸</span>
           </summary>
@@ -1479,8 +1471,6 @@
   <footer class="relative z-30 bg-white border-t border-[#D5D8DE] px-4 sm:px-8 py-2.5 flex items-center justify-between gap-4">
     <div class="flex items-center gap-3 text-xs font-mono text-[#5A6069]">
       <span>Folie <strong id="current-slide-num" class="text-[#1A1D21]">1</strong> / <span id="total-slides-num">11</span></span>
-      <span class="hidden sm:inline text-[#D5D8DE]">|</span>
-      <span class="hidden sm:inline">Klick auf Box oder <kbd class="px-1.5 py-0.5 bg-[#F3F4F6] border border-[#D5D8DE]">E</kbd> zum Ausklappen</span>
     </div>
 
     <div class="flex items-center gap-2">
@@ -1561,7 +1551,7 @@
         if (toggleAllBtn) {
           const labelSpan = toggleAllBtn.querySelector('span:nth-child(2)');
           if (labelSpan) {
-            labelSpan.textContent = anyClosed ? 'Alle öffnen' : 'Alle schließen';
+            labelSpan.textContent = anyClosed ? 'Öffnen' : 'Schließen';
           }
         }
       }
