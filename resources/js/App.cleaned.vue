@@ -34,6 +34,8 @@ const syncDrawerCollapsed = ref(false)
 const syncSection = ref('dashboard')
 const syncRowSearch = ref('')
 const syncListOpen = ref(true)
+const syncSortKey = ref('className')
+const syncSortDirection = ref('asc')
 const syncTokenKey = 'syncHubAdminToken'
 const syncLoginForm = ref({ username: '', password: '' })
 const syncLoginError = ref('')
@@ -578,6 +580,18 @@ const filteredSyncRows = computed(() => {
   })
 })
 
+const sortedSyncRows = computed(() => {
+  const rows = [...filteredSyncRows.value]
+  const key = syncSortKey.value
+  const direction = syncSortDirection.value === 'desc' ? -1 : 1
+
+  return rows.sort((a, b) => {
+    const left = String(a?.[key] ?? '').toLowerCase()
+    const right = String(b?.[key] ?? '').toLowerCase()
+    return left.localeCompare(right, 'de', { numeric: true }) * direction
+  })
+})
+
 const openDeltaCount = computed(() => {
   return (comparison.value.only_in_webuntis?.length || 0)
     + (comparison.value.only_in_moodle?.length || 0)
@@ -586,6 +600,15 @@ const openDeltaCount = computed(() => {
 
 const syncedCount = computed(() => comparison.value.matching_count || 0)
 const lastSyncLabel = computed(() => relativeLastSync())
+const syncTotalCount = computed(() => openDeltaCount.value + syncedCount.value)
+const syncCoveragePercent = computed(() => {
+  if (!syncTotalCount.value) return 100
+  return Math.round((syncedCount.value / syncTotalCount.value) * 100)
+})
+const syncOpenPercent = computed(() => {
+  if (!syncTotalCount.value) return 0
+  return Math.round((openDeltaCount.value / syncTotalCount.value) * 100)
+})
 
 const untisAbsenceTab = ref('Meine Abwesenheiten')
 const untisClassFilter = ref('Alle')
@@ -594,6 +617,7 @@ const untisAbsenceSearch = ref('')
 const webuntisAbsenceListOpen = ref(true)
 const moodleAbsenceSearch = ref('')
 const moodleAbsenceListOpen = ref(true)
+const expandedMoodleAbsenceId = ref(null)
 
 const untisAbsences = computed(() => {
   const search = untisAbsenceSearch.value.toLowerCase()
@@ -648,6 +672,10 @@ function login() {
 function logout() {
   isAuthenticated.value = false
   loginForm.value = { username: '', password: '', role: 'student' }
+}
+
+function navigateToSwagger() {
+  window.location.href = '/swagger'
 }
 
 async function navigateTo(targetMode) {
@@ -725,6 +753,14 @@ function closeMoodleAbsenceModal() {
   selectedMoodleAbsence.value = null
 }
 
+function toggleMoodleAbsenceDetails(absenceId) {
+  expandedMoodleAbsenceId.value = expandedMoodleAbsenceId.value === absenceId ? null : absenceId
+}
+
+function closeMoodleAbsenceDetails() {
+  expandedMoodleAbsenceId.value = null
+}
+
 async function saveMoodleAbsence(event) {
   const payload = {
     student_name: moodleForm.value.student_name,
@@ -755,6 +791,9 @@ async function deleteMoodleAbsence(absence) {
   const response = await fetch(`${api}/moodle/absences/${absence.id}`, { method: 'DELETE' })
   if (response.ok) {
     await loadData()
+    if (expandedMoodleAbsenceId.value === absence.id) {
+      expandedMoodleAbsenceId.value = null
+    }
     notice.value = 'Moodle-Fehlzeit gelöscht.'
   }
 }
@@ -855,10 +894,22 @@ function closeSyncDetails() {
           <div class="page-content">
             <h2 class="mb-5 text-xl">{{ syncSection === 'dashboard' ? 'Dashboard' : syncSection === 'deltas' ? 'Deltas' : 'Sync-Logs' }}</h2>
 
-            <section v-if="syncSection === 'dashboard'" class="mb-6 flex gap-8 border-b border-[var(--border)] pb-4 text-sm">
-              <p><span class="text-muted">Offene Deltas:</span> <strong>{{ openDeltaCount }}</strong></p>
-              <p><span class="text-muted">Synchronisiert:</span> <strong>{{ syncedCount }}</strong></p>
-              <p><span class="text-muted">Letzter Abgleich:</span> <strong>{{ lastSyncLabel }}</strong></p>
+            <section v-if="syncSection === 'dashboard'" class="mb-6 kpi-grid">
+              <article class="kpi-card">
+                <p class="kpi-title"><span aria-hidden="true">⚠</span> Offene Deltas</p>
+                <p class="kpi-value">{{ openDeltaCount }}</p>
+                <div class="kpi-bar" role="presentation"><span class="kpi-bar-fill warn" :style="{ width: `${syncOpenPercent}%` }"></span></div>
+              </article>
+              <article class="kpi-card">
+                <p class="kpi-title"><span aria-hidden="true">✓</span> Synchronisiert</p>
+                <p class="kpi-value">{{ syncedCount }}</p>
+                <div class="kpi-bar" role="presentation"><span class="kpi-bar-fill ok" :style="{ width: `${syncCoveragePercent}%` }"></span></div>
+              </article>
+              <article class="kpi-card">
+                <p class="kpi-title"><span aria-hidden="true">◷</span> Letzter Abgleich</p>
+                <p class="kpi-value kpi-value-sm">{{ lastSyncLabel }}</p>
+                <p class="text-xs text-muted mt-2">Abdeckungsgrad: {{ syncCoveragePercent }}%</p>
+              </article>
             </section>
 
             <section v-if="syncSection === 'dashboard' || syncSection === 'deltas'" class="card mt-6">
@@ -866,6 +917,19 @@ function closeSyncDetails() {
                 <h2>Erkannte Abweichungen</h2>
                 <div class="list-toolbar">
                   <input v-model="syncRowSearch" class="field list-search" placeholder="Nach Pseudonym, Klasse, Status suchen" />
+                  <select v-model="syncSortKey" class="field sort-select" aria-label="Sortierfeld">
+                    <option value="className">Klasse</option>
+                    <option value="period">Zeitraum</option>
+                    <option value="status">Status</option>
+                    <option value="targetText">Zielplattform</option>
+                    <option value="pseudo">Pseudonym-ID</option>
+                  </select>
+                  <button
+                    @click="syncSortDirection = syncSortDirection === 'asc' ? 'desc' : 'asc'"
+                    class="btn btn-secondary btn-icon"
+                    :title="syncSortDirection === 'asc' ? 'Aufsteigend sortiert' : 'Absteigend sortiert'"
+                    :aria-label="syncSortDirection === 'asc' ? 'Aufsteigend sortiert' : 'Absteigend sortiert'"
+                  >{{ syncSortDirection === 'asc' ? '↑' : '↓' }}</button>
                   <button @click="syncListOpen = !syncListOpen" class="btn btn-secondary">
                     {{ syncListOpen ? 'Liste einklappen' : 'Liste ausklappen' }}
                   </button>
@@ -875,12 +939,12 @@ function closeSyncDetails() {
                 <table class="data-table">
                   <thead><tr><th>Pseudonym-ID</th><th>Klasse</th><th>Zeitraum</th><th>Sync-Status</th><th>Zielplattform</th></tr></thead>
                   <tbody>
-                    <tr v-for="row in filteredSyncRows" :key="row.id" @click="openSyncDetails(row)" class="cursor-pointer">
+                    <tr v-for="row in sortedSyncRows" :key="row.id" @click="openSyncDetails(row)" class="cursor-pointer">
                       <td>{{ row.pseudo }}</td><td>{{ row.className }}</td><td>{{ row.period }}</td>
                       <td><span :class="['badge', row.status === 'Statusabweichung' ? 'badge-warning' : 'badge-accent']">{{ row.status }}</span></td>
                       <td><button @click.stop="navigateTo(row.targetMode)" class="btn btn-secondary">{{ row.targetText }}</button></td>
                     </tr>
-                    <tr v-if="!filteredSyncRows.length"><td colspan="5" class="py-8 text-center text-sm text-muted">Keine passenden Deltas gefunden.</td></tr>
+                    <tr v-if="!sortedSyncRows.length"><td colspan="5" class="py-8 text-center text-sm text-muted">Keine passenden Deltas gefunden.</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -946,24 +1010,63 @@ function closeSyncDetails() {
           </section>
 
           <aside class="border border-[var(--border)] bg-white p-4">
-            <div class="mb-3 flex items-center justify-between"><h2>Fehlzeiten</h2><button v-if="isTeacherRole" @click="openMoodleAbsenceModal()" class="btn btn-primary">Eintragen</button></div>
+            <div class="mb-3 flex items-center justify-between">
+              <h2>Fehlzeiten</h2>
+              <button
+                v-if="isTeacherRole"
+                @click="openMoodleAbsenceModal()"
+                class="btn btn-primary btn-icon"
+                title="Fehlzeit eintragen"
+                aria-label="Fehlzeit eintragen"
+              >+</button>
+            </div>
             <div class="mb-3 list-toolbar">
               <input v-model="moodleAbsenceSearch" class="field list-search" placeholder="Fehlzeiten suchen" />
-              <button @click="moodleAbsenceListOpen = !moodleAbsenceListOpen" class="btn btn-secondary">
-                {{ moodleAbsenceListOpen ? 'Einklappen' : 'Ausklappen' }}
-              </button>
+              <button
+                @click="moodleAbsenceListOpen = !moodleAbsenceListOpen"
+                class="btn btn-secondary btn-icon"
+                :title="moodleAbsenceListOpen ? 'Liste einklappen' : 'Liste ausklappen'"
+                :aria-label="moodleAbsenceListOpen ? 'Liste einklappen' : 'Liste ausklappen'"
+              >{{ moodleAbsenceListOpen ? '▾' : '▸' }}</button>
             </div>
-            <div v-if="moodleAbsenceListOpen" class="space-y-2 list-scroll">
-              <div v-for="absence in filteredMoodleAbsences" :key="absence.id" class="border-b border-[var(--border)] py-3">
-                <div class="flex items-start justify-between gap-3">
+            <div v-if="moodleAbsenceListOpen" class="list-scroll">
+              <div v-for="absence in filteredMoodleAbsences" :key="absence.id" class="moodle-absence-item">
+                <button
+                  type="button"
+                  class="moodle-absence-row"
+                  @click="toggleMoodleAbsenceDetails(absence.id)"
+                  :aria-expanded="expandedMoodleAbsenceId === absence.id"
+                >
                   <div>
                     <p class="text-sm font-semibold">{{ absence.student_name }}</p>
-                    <p class="mt-1 text-xs text-muted">{{ absence.date }} · {{ absence.reason }}</p>
-                    <span :class="['badge mt-2', statusBadgeClass(absence.status)]">{{ statusLabel(absence.status) }}</span>
+                    <p class="mt-1 text-xs text-muted">{{ absence.class_name }}</p>
                   </div>
-                  <div v-if="isTeacherRole" class="flex gap-1">
-                    <button @click="openMoodleAbsenceModal(absence)" class="btn btn-secondary">Bearbeiten</button>
-                    <button @click="deleteMoodleAbsence(absence)" class="btn btn-danger">Löschen</button>
+                  <span class="text-muted">{{ expandedMoodleAbsenceId === absence.id ? '▴' : '▾' }}</span>
+                </button>
+
+                <div v-if="expandedMoodleAbsenceId === absence.id" class="moodle-absence-details">
+                  <p class="text-xs text-muted">{{ absence.date }} · {{ absence.reason }}</p>
+                  <span :class="['badge mt-2', statusBadgeClass(absence.status)]">{{ statusLabel(absence.status) }}</span>
+
+                  <div v-if="isTeacherRole" class="mt-3 flex gap-2">
+                    <button
+                      @click="openMoodleAbsenceModal(absence)"
+                      class="btn btn-secondary btn-icon"
+                      title="Bearbeiten"
+                      aria-label="Bearbeiten"
+                    >✎</button>
+                    <button
+                      @click="deleteMoodleAbsence(absence)"
+                      class="btn btn-danger btn-icon"
+                      title="Löschen"
+                      aria-label="Löschen"
+                    >✕</button>
+                    <button
+                      @click="closeMoodleAbsenceDetails"
+                      class="btn btn-secondary btn-icon"
+                      title="Schließen"
+                      aria-label="Schließen"
+                    >−</button>
                   </div>
                 </div>
               </div>
