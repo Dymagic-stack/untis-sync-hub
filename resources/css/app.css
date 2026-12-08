@@ -20,6 +20,9 @@
     --accent: #006EC7;
     --accent-hover: #005aa3;
     --accent-soft: #e8f4ff;
+    --brand-blue: #006EC7;
+    --radius-container: 4px;
+    --radius-button: 8px;
 }
 
 @layer base {
@@ -807,4 +810,80 @@
     .sync-chart-bar.danger { background: #b64b4b; }
     .sync-chart-bar.neutral { background: #7f8b97; }
     .sync-chart-count { text-align: right; font-weight: 700; }
+
+    .sidebar,
+    .sync-sidebar {
+        background-color: var(--brand-blue);
+        color: #ffffff;
+    }
+
+    .sidebar svg,
+    .sidebar .icon,
+    .sync-sidebar svg,
+    .sync-sidebar .icon {
+        color: #ffffff;
+        fill: currentColor;
+    }
+
+    .sync-sidebar .ui-icon {
+        filter: brightness(0) invert(1);
+    }
+
+    .sidebar-brand-text,
+    .sync-brand-title-wrap {
+        display: none;
+    }
+
+    .sidebar-logo,
+    .sync-sidebar-brand {
+        background: transparent;
+        box-shadow: none;
+        border: 0;
+        padding: 0;
+    }
+
+    .sidebar-logo,
+    .sync-brand-logo,
+    .sync-brand-logo-compact {
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .header-actions,
+    .sync-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .header-actions .btn,
+    .header-actions .status-badge,
+    .sync-header-actions .btn,
+    .sync-header-actions .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 38px;
+        padding: 0 16px;
+        line-height: 1;
+        box-sizing: border-box;
+        border-radius: var(--radius-button);
+    }
+
+    .btn,
+    .btn-icon,
+    .sync-header-button,
+    .sync-header-badge {
+        border-radius: var(--radius-button);
+    }
+
+    .card,
+    .panel,
+    .dashboard-container,
+    .sync-panel,
+    .sync-chart-card,
+    .kpi-card {
+        border-radius: var(--radius-container);
+    }
 }
