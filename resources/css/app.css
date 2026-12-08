@@ -116,10 +116,12 @@
     .modal-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(31, 41, 51, 0.35); padding: 1rem; }
     .modal { width: 100%; max-width: 36rem; border: 1px solid var(--border); background: var(--surface); padding: 1.25rem; }
 
-    .sidebar { border-right: 1px solid var(--border); background: #172d48; }
+    .sidebar { border-right: 1px solid var(--border); background: var(--accent); }
     .sidebar-link { display: flex; width: 100%; min-height: 2.5rem; align-items: center; border-radius: 3px; padding: 0.55rem 0.75rem; color: #edf3f8; font-size: 0.875rem; text-align: left; }
-    .sidebar-link:hover { background: #234462; }
-    .sidebar-link.active { background: #315b7d; }
+    .sidebar-link-icon { display: inline-flex; min-width: 1.15rem; align-items: center; justify-content: center; font-size: 0.95rem; }
+    .sidebar-link:not(.justify-center) { gap: 0.5rem; }
+    .sidebar-link:hover { background: var(--accent-hover); }
+    .sidebar-link.active { background: #00519a; }
 
     .text-muted { color: var(--text-muted); }
     .text-accent { color: var(--accent); }

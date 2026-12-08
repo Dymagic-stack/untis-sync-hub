@@ -89,7 +89,7 @@ function statusBadgeClass(statusValue) {
 }
 
 const syncNavItems = [
-  { key: 'dashboard', label: 'Dashboard', icon: '◫' },
+  { key: 'dashboard', label: 'Dashboard', icon: '⌂' },
   { key: 'deltas', label: 'Deltas', icon: '⇄' },
   { key: 'logs', label: 'Sync-Logs', icon: '◷' },
 ]
@@ -869,14 +869,29 @@ function closeSyncDetails() {
               :key="item.key"
               @click="syncSection = item.key"
               :class="['sidebar-link', syncDrawerCollapsed ? 'justify-center px-0' : '', syncSection === item.key ? 'active' : '']"
+              :title="syncDrawerCollapsed ? item.label : ''"
+              :aria-label="item.label"
             >
+              <span class="sidebar-link-icon" aria-hidden="true">{{ item.icon }}</span>
               <span v-if="!syncDrawerCollapsed">{{ item.label }}</span>
             </button>
 
-            <button @click="navigateToSwagger" :class="['sidebar-link', syncDrawerCollapsed ? 'justify-center px-0' : '']">
+            <button
+              @click="navigateToSwagger"
+              :class="['sidebar-link', syncDrawerCollapsed ? 'justify-center px-0' : '']"
+              :title="syncDrawerCollapsed ? 'Swagger API' : ''"
+              aria-label="Swagger API"
+            >
+              <span class="sidebar-link-icon" aria-hidden="true">⌘</span>
               <span v-if="!syncDrawerCollapsed">Swagger API</span>
             </button>
-            <button @click="logoutSyncHub" :class="['sidebar-link mt-4', syncDrawerCollapsed ? 'justify-center px-0' : '']">
+            <button
+              @click="logoutSyncHub"
+              :class="['sidebar-link mt-4', syncDrawerCollapsed ? 'justify-center px-0' : '']"
+              :title="syncDrawerCollapsed ? 'Abmelden' : ''"
+              aria-label="Abmelden"
+            >
+              <span class="sidebar-link-icon" aria-hidden="true">⎋</span>
               <span v-if="!syncDrawerCollapsed">Abmelden</span>
             </button>
           </div>
@@ -1082,8 +1097,8 @@ function closeSyncDetails() {
       <template v-if="!isAuthenticated">
         <div class="grid min-h-screen grid-cols-[64px_1fr] bg-white">
           <aside class="border-r border-[var(--border)] bg-[var(--surface-muted)] py-4">
-            <div class="mx-auto flex h-10 w-10 items-center justify-center border border-[var(--border)] bg-[#8b2f1f] text-lg font-bold text-white">un</div>
-            <div class="mt-8 border-l-2 border-[#ef4b4b] bg-[#fff4f4] py-3 text-center"><span class="inline-block h-4 w-4 border-2 border-[#ef4b4b]"></span></div>
+            <div class="mx-auto flex h-10 w-10 items-center justify-center border border-[var(--border)] bg-[var(--accent)] text-lg font-bold text-white">un</div>
+            <div class="mt-8 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] py-3 text-center"><span class="inline-block h-4 w-4 border-2 border-[var(--accent)]"></span></div>
           </aside>
 
           <div class="grid min-h-screen grid-cols-1 lg:grid-cols-[1fr_430px]">
@@ -1098,17 +1113,17 @@ function closeSyncDetails() {
                 <div class="mb-8 flex justify-center"><div class="simple-login-logo" aria-label="ATIW Logo">ATIW</div></div>
                 <h1 class="mb-5 text-center text-xl font-normal text-muted">Login</h1>
 
-                <button type="button" class="mb-8 flex w-full items-center justify-center gap-3 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm text-[var(--text)]"><span class="inline-flex h-5 w-5 items-center justify-center bg-[#f35325] text-xs font-bold text-white">O</span>Office 365 Anmeldung</button>
+                <button type="button" class="mb-8 flex w-full items-center justify-center gap-3 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm text-[var(--text)]"><span class="inline-flex h-5 w-5 items-center justify-center bg-[var(--accent)] text-xs font-bold text-white">O</span>Office 365 Anmeldung</button>
 
                 <div class="mb-7 flex items-center gap-3 text-xs text-muted"><span class="h-px flex-1 bg-[var(--border)]"></span>oder<span class="h-px flex-1 bg-[var(--border)]"></span></div>
 
-                <label class="mb-1 block text-xs font-semibold text-[#e84a3c]">Rolle</label>
+                <label class="mb-1 block text-xs font-semibold text-[var(--accent)]">Rolle</label>
                 <select v-model="loginForm.role" class="field mb-3"><option value="student">Schüleransicht</option><option value="teacher">Lehreransicht</option></select>
 
-                <label class="mb-1 block text-xs font-semibold text-[#e84a3c]">Benutzername</label>
+                <label class="mb-1 block text-xs font-semibold text-[var(--accent)]">Benutzername</label>
                 <div class="flex border-b border-[var(--border)]"><input v-model="loginForm.username" autocomplete="username" class="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm outline-none"/><span class="px-2 py-2 text-[var(--accent)]" aria-hidden="true">⌖</span></div>
 
-                <label class="mb-1 mt-5 block text-xs font-semibold text-[#e84a3c]">Passwort</label>
+                <label class="mb-1 mt-5 block text-xs font-semibold text-[var(--accent)]">Passwort</label>
                 <input v-model="loginForm.password" type="password" autocomplete="current-password" class="field" placeholder="Passwort" />
 
                 <p v-if="loginError" class="alert alert-danger mt-3">{{ loginError }}</p>
