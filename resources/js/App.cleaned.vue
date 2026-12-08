@@ -914,6 +914,27 @@ function closeSyncDetails() {
   selectedSyncRow.value = null
   reminderNotice.value = ''
 }
+
+const syncDashboardClassFilter = ref('Alle')
+const syncDashboardChartData = computed(() => {
+  const deviationRows = syncTableRows.value.filter(row => row.scenario !== 'matching')
+  const filteredRows = syncDashboardClassFilter.value === 'Alle'
+    ? deviationRows
+    : deviationRows.filter(row => row.className === syncDashboardClassFilter.value)
+
+  const items = [
+    { key: 'webuntis', label: 'Nur WebUntis', count: filteredRows.filter(row => row.scenario === 'webuntis_only').length, cssClass: 'warning' },
+    { key: 'moodle', label: 'Nur Moodle', count: filteredRows.filter(row => row.scenario === 'moodle_only').length, cssClass: 'danger' },
+    { key: 'status', label: 'Statusabweichung', count: filteredRows.filter(row => row.scenario === 'status_diff').length, cssClass: 'neutral' },
+  ]
+  const maxCount = Math.max(1, ...items.map(item => item.count))
+  return items.map(item => ({ ...item, width: Math.round((item.count / maxCount) * 100) }))
+})
+
+const syncDashboardClassNames = computed(() => {
+  return [...new Set(syncTableRows.value.map(row => row.className).filter(name => name && name !== 'n/a'))]
+    .sort((a, b) => a.localeCompare(b, 'de', { numeric: true }))
+})
 </script>
 
 <template>
@@ -1064,6 +1085,28 @@ function closeSyncDetails() {
                 <div v-for="change in changes" :key="change.id" class="border-b border-[var(--border)] py-3 text-sm last:border-0"><span class="font-semibold">{{ change.entity_type }}</span> {{ change.entity_id }} – {{ change.change_type }}</div>
                 <p v-if="!changes.length" class="text-sm text-muted">Keine Änderungen vorhanden.</p>
               </div></div>
+            </section>
+
+            <section v-if="syncSection === 'dashboard'" class="card sync-chart-card mb-6">
+              <div class="card-header sync-chart-toolbar">
+                <div>
+                  <h2>Abweichungen nach Kategorie</h2>
+                  <p class="text-xs text-muted mt-1">Diagramm aktualisiert sich dynamisch nach Klassenfilter.</p>
+                </div>
+                <select v-model="syncDashboardClassFilter" class="field sync-chart-filter" aria-label="Klassenfilter für Abweichungsdiagramm">
+                  <option value="Alle">Alle Klassen</option>
+                  <option v-for="className in syncDashboardClassNames" :key="className" :value="className">{{ className }}</option>
+                </select>
+              </div>
+              <div class="sync-chart-bars">
+                <div v-for="item in syncDashboardChartData" :key="item.key" class="sync-chart-row">
+                  <span class="sync-chart-label">{{ item.label }}</span>
+                  <div class="sync-chart-track" role="img" :aria-label="`${item.label}: ${item.count}`">
+                    <div :class="['sync-chart-bar', item.cssClass]" :style="{ width: `${item.width}%` }"></div>
+                  </div>
+                  <span class="sync-chart-count">{{ item.count }}</span>
+                </div>
+              </div>
             </section>
           </div>
         </section>

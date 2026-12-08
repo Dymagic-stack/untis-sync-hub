@@ -760,4 +760,26 @@
         .sync-main-header { height: auto; flex-wrap: wrap; padding: 0.8rem 1rem; }
         .sync-main-header-modern h1 { font-size: 1.45rem; }
     }
+
+    *, *::before, *::after {
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        backdrop-filter: none !important;
+        background-image: none !important;
+    }
+
+    .sync-login-logo { object-fit: contain; }
+    .sync-chart-card { border: 1px solid var(--border); background: #fff; }
+    .sync-chart-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .sync-chart-filter { min-width: 12rem; width: auto; }
+    .sync-chart-bars { display: grid; gap: 0.85rem; padding: 1.1rem 1.25rem 1.25rem; }
+    .sync-chart-row { display: grid; grid-template-columns: 11rem 1fr 2.5rem; align-items: center; gap: 0.75rem; }
+    .sync-chart-label { font-size: 0.82rem; color: var(--text); }
+    .sync-chart-track { height: 1.35rem; background: #edf1f5; border: 1px solid #d8dee5; overflow: hidden; }
+    .sync-chart-bar { height: 100%; min-width: 0; background: var(--accent); transition: width 0.25s ease; }
+    .sync-chart-bar.warning { background: #d08b1d; }
+    .sync-chart-bar.danger { background: #b64b4b; }
+    .sync-chart-bar.neutral { background: #7f8b97; }
+    .sync-chart-count { text-align: right; font-weight: 700; }
 }
