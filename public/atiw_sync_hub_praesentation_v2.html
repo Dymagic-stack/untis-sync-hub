@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BWI SSD ITM A&amp;E Team 3 — Projektabschluss atiw-sync-hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bwi-red: #E30613;
+      --bwi-red-dark: #B8040F;
+      --bwi-gray-dark: #1A1D21;
+      --bwi-gray-mid: #5A6069;
+      --bwi-gray-light: #8D949E;
+      --bwi-surface: #F3F4F6;
+      --bwi-white: #FFFFFF;
+      --bwi-border: #D5D8DE;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bwi-surface);
+      color: var(--bwi-gray-dark);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: -0.03em;
+    }
+
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Strukturiertes technisches BWI-Raster */
+    .bwi-grid-bg {
+      background-color: #F3F4F6;
+      background-image:
+        radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(227, 6, 19, 0.045) 0%, transparent 45%),
+        linear-gradient(to right, rgba(26, 29, 33, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(26, 29, 33, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      background-position: 0 0, var(--grid-x, 0px) var(--grid-y, 0px), var(--grid-x, 0px) var(--grid-y, 0px);
+    }
+
+    #slides-stage {
+      perspective: 1600px;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(24px);
+      transition:
+        opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.35s;
+      pointer-events: none;
+    }
+
+    .slide.prev {
+      transform: translateX(-24px);
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    .slide .stagger {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active .stagger {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide.active .stagger-1 { transition-delay: 0.06s; }
+    .slide.active .stagger-2 { transition-delay: 0.14s; }
+    .slide.active .stagger-3 { transition-delay: 0.22s; }
+    .slide.active .stagger-4 { transition-delay: 0.30s; }
+    .slide.active .stagger-5 { transition-delay: 0.38s; }
+
+    /* BWI Bento-Karten */
+    .bwi-card {
+      position: relative;
+      background-color: var(--bwi-white);
+      border: 1px solid var(--bwi-border);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .bwi-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--bwi-red);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bwi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--bwi-gray-dark);
+      box-shadow: 0 14px 28px -14px rgba(26, 29, 33, 0.18);
+    }
+
+    .bwi-card:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* Ausklappbare Info-Boxen (Progressive Disclosure für Präsentation) */
+    details.bwi-disclosure {
+      position: relative;
+      background-color: var(--bwi-white);
+      border: 1px solid var(--bwi-border);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    details.bwi-disclosure[open] {
+      border-color: var(--bwi-gray-dark);
+      box-shadow: 0 12px 24px -14px rgba(26, 29, 33, 0.16);
+    }
+
+    details.bwi-disclosure summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.1rem;
+      transition: background-color 0.2s ease;
+    }
+
+    details.bwi-disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.bwi-disclosure summary:hover {
+      background-color: #F8F9FA;
+    }
+
+    details.bwi-disclosure .disclosure-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.5rem;
+      height: 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background-color: #F3F4F6;
+      color: var(--bwi-gray-dark);
+      border: 1px solid var(--bwi-border);
+      transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    details.bwi-disclosure[open] .disclosure-chevron {
+      transform: rotate(90deg);
+      background-color: var(--bwi-red);
+      color: #FFFFFF;
+      border-color: var(--bwi-red);
+    }
+
+    details.bwi-disclosure .disclosure-body {
+      padding: 0 1.1rem 1rem 1.1rem;
+      border-top: 1px solid #F3F4F6;
+      animation: fadeSlideDown 0.24s ease-out;
+    }
+
+    /* Dunkle Variante für Code- / Highlight-Karten */
+    details.bwi-disclosure-dark {
+      background-color: #1A1D21;
+      border: 1px solid #1A1D21;
+      color: #FFFFFF;
+    }
+
+    details.bwi-disclosure-dark summary:hover {
+      background-color: #23272D;
+    }
+
+    details.bwi-disclosure-dark .disclosure-chevron {
+      background-color: #2A2E37;
+      color: #FFFFFF;
+      border-color: #3A3F4B;
+    }
+
+    details.bwi-disclosure-dark[open] .disclosure-chevron {
+      background-color: var(--bwi-red);
+      border-color: var(--bwi-red);
+    }
+
+    details.bwi-disclosure-dark .disclosure-body {
+      border-top: 1px solid #323741;
+    }
+
+    @keyframes fadeSlideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Interaktive Architektur-Knoten */
+    .arch-node {
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .arch-node:hover {
+      transform: translateY(-2px);
+    }
+    .arch-edge {
+      transition: stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.25s ease;
+    }
+
+    /* Code-Zeilen Highlighting */
+    .code-branch {
+      display: block;
+      padding: 2px 6px;
+      border-left: 3px solid transparent;
+      transition: background-color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+    }
+    .code-branch.active-branch {
+      background-color: rgba(227, 6, 19, 0.22);
+      border-left-color: #E30613;
+    }
+    .code-branch.dimmed-branch {
+      opacity: 0.42;
+    }
+
+    .flow-line {
+      stroke-dasharray: 7 5;
+      animation: dashMove 18s linear infinite;
+    }
+
+    @keyframes dashMove {
+      to {
+        stroke-dashoffset: -240;
+      }
+    }
+
+    .morph-node {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .morph-rect {
+      transition: fill 0.5s ease, stroke 0.5s ease;
+    }
+
+    .bar-grow {
+      transform-box: fill-box;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    details[open] .bar-grow,
+    .slide.active .bar-grow {
+      transform: scaleX(1);
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E5E7EB;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #8D949E;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bwi-grid-bg h-screen w-screen flex flex-col justify-between relative">
+
+  <!-- OBERE BWI-STATUSLEISTE -->
+  <header class="relative z-30 bg-white border-b border-[#D5D8DE] px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-4">
+      <!-- Authentisches BWI Signet -->
+      <div class="flex flex-col items-start select-none" aria-label="BWI GmbH">
+        <div class="flex items-center gap-1 mb-0.5">
+          <span class="w-7 h-2 rounded-full bg-[#E30613]"></span>
+          <span class="w-2 h-2 rounded-full bg-[#8D949E]"></span>
+          <span class="w-2 h-2 rounded-full bg-[#8D949E]"></span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="font-display font-bold text-xl tracking-tight text-[#6E747E] leading-none">BWI</span>
+          <span class="hidden sm:inline text-[11px] font-medium text-[#8D949E] tracking-wide">IT für Deutschland</span>
+        </div>
+      </div>
+
+      <div class="h-7 w-[1px] bg-[#D5D8DE] hidden md:block"></div>
+
+      <div class="hidden md:flex flex-col">
+        <div class="flex items-center gap-2">
+          <span class="font-mono font-bold text-xs text-[#1A1D21]">atiw-sync-hub</span>
+          <span class="px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider bg-[#F3F4F6] text-[#1A1D21] border border-[#D5D8DE]">
+            SSD ITM A&amp;E Team 3 • Projektabschluss
+          </span>
+        </div>
+        <span class="text-[11px] text-[#5A6069]">Maximilian Drescher • Auftraggeber: ATIW Berufskolleg Paderborn</span>
+      </div>
+    </div>
+
+    <!-- Folien-Navigation & Werkzeuge -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div id="slide-dots" class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 bg-[#F3F4F6] border border-[#D5D8DE] rounded-md"></div>
+
+      <button id="toggle-all-btn" type="button" title="Alle Bereiche auf aktueller Folie ein-/ausklappen (Taste E)"
+        class="px-3 py-1.5 rounded-md text-xs font-semibold bg-white hover:bg-[#F3F4F6] text-[#1A1D21] border border-[#D5D8DE] transition flex items-center gap-1.5 cursor-pointer">
+        <span class="font-mono text-[#E30613] font-bold">▸</span>
+        <span class="hidden sm:inline">Alle öffnen</span>
+        <kbd class="hidden md:inline text-[10px] font-mono px-1.5 py-0.5 bg-[#F3F4F6] text-[#5A6069] border border-[#D5D8DE]">E</kbd>
+      </button>
+
+      <button id="toggle-notes-btn" type="button" title="Sprechernotizen ein-/ausblenden (Taste N)"
+        class="px-3 py-1.5 rounded-md text-xs font-semibold bg-white hover:bg-[#F3F4F6] text-[#1A1D21] border border-[#D5D8DE] transition flex items-center gap-1.5 cursor-pointer">
+        <span class="w-2 h-2 rounded-full bg-[#E30613]"></span>
+        <span class="hidden sm:inline">Notizen</span>
+        <kbd class="hidden md:inline text-[10px] font-mono px-1.5 py-0.5 bg-[#F3F4F6] text-[#5A6069] border border-[#D5D8DE]">N</kbd>
+      </button>
+
+      <button id="fullscreen-btn" type="button" title="Vollbild (Taste F)"
+        class="p-2 rounded-md bg-white hover:bg-[#F3F4F6] text-[#1A1D21] border border-[#D5D8DE] transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- BWI Signalrot Fortschrittsleiste -->
+  <div class="relative z-30 w-full h-1 bg-[#D5D8DE]">
+    <div id="progress-bar" class="h-full bg-[#E30613] transition-all duration-400 ease-out" style="width: 10%"></div>
+  </div>
+
+  <!-- HAUPTBÜHNE: 10 FOLIEN MIT AUSKLAPPBAREN INHALTEN -->
+  <main id="slides-stage" class="relative flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 overflow-y-auto">
+
+    <!-- =====================================================================
+         FOLIE 1: TITELFOLIE
+    ====================================================================== -->
+    <section class="slide active flex flex-col justify-center px-1 sm:px-4" data-slide="1"
+      data-notes="Hallo zusammen im Team 3! Ich stelle euch heute mein abgeschlossenes Projekt atiw-sync-hub für das ATIW Berufskolleg vor und zeige, wie ich vorgegangen bin und was am Ende herausgekommen ist. Da heute ein neuer Kollege mit dabei ist, der das Projekt noch nicht kennt, ordne ich zentrale Fachbegriffe direkt an der Stelle ein, an der ich sie umgesetzt habe.">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Linke 7 Spalten: Starke Typografie -->
+        <div class="lg:col-span-7">
+          <div class="stagger stagger-1 inline-flex items-center gap-2 px-2.5 py-1 mb-4 bg-white border border-[#D5D8DE] text-xs font-mono font-bold text-[#1A1D21]">
+            <span class="w-2 h-2 rounded-full bg-[#E30613]"></span>
+            <span>SSD ITM A&amp;E Team 3 • Projektvorstellung</span>
+          </div>
+          <h1 class="stagger stagger-1 text-4xl sm:text-6xl font-bold text-[#1A1D21] leading-[1.05] mb-4">
+            Fehlzeiten abgleichen,<br />
+            <span class="text-[#E30613]">ohne Schreibzugriff.</span>
+          </h1>
+          <p class="stagger stagger-2 text-base sm:text-lg text-[#5A6069] max-w-2xl leading-relaxed">
+            Lesende Laravel-Middleware mit deterministischer SHA-256-Delta-Erkennung für das ATIW Berufskolleg Paderborn.
+          </p>
+        </div>
+
+        <!-- Rechte 5 Spalten: Ausklappbarer Projekt-Steckbrief -->
+        <div class="stagger stagger-3 lg:col-span-5">
+          <details class="bwi-disclosure border-t-4 border-t-[#E30613]">
+            <summary>
+              <div>
+                <div class="text-[11px] font-mono font-bold uppercase text-[#E30613]">Rahmendaten</div>
+                <div class="font-bold text-[#1A1D21] text-base">Projekt-Steckbrief &amp; Fachabteilung</div>
+              </div>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-3">
+              <dl class="space-y-2.5 text-sm">
+                <div class="flex justify-between border-b border-[#F3F4F6] pb-2">
+                  <dt class="text-[#5A6069]">Entwickler</dt>
+                  <dd class="font-bold text-[#1A1D21]">Maximilian Drescher</dd>
+                </div>
+                <div class="flex justify-between border-b border-[#F3F4F6] pb-2">
+                  <dt class="text-[#5A6069]">Fachabteilung</dt>
+                  <dd class="font-bold text-[#1A1D21]">BWI GmbH • SSD ITM A&amp;E Team 3</dd>
+                </div>
+                <div class="flex justify-between border-b border-[#F3F4F6] pb-2">
+                  <dt class="text-[#5A6069]">Auftraggeber</dt>
+                  <dd class="font-bold text-[#1A1D21]">ATIW Berufskolleg Paderborn</dd>
+                </div>
+                <div class="flex justify-between border-b border-[#F3F4F6] pb-2">
+                  <dt class="text-[#5A6069]">Core-Stack</dt>
+                  <dd class="font-mono font-semibold text-[#1A1D21]">PHP 8.3 / Laravel / Vue 3</dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-[#5A6069]">Zeitrahmen</dt>
+                  <dd class="font-mono font-bold text-[#E30613]">80h Plan / 84h Ist</dd>
+                </div>
+              </dl>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Untere ausklappbare Kennzahlen-Leiste -->
+      <div class="stagger stagger-4 mt-6">
+        <details class="bwi-disclosure">
+          <summary>
+            <div class="flex items-center gap-3">
+              <span class="px-2 py-0.5 text-xs font-mono font-bold bg-[#1A1D21] text-white">KPIs</span>
+              <span class="font-bold text-[#1A1D21] text-sm sm:text-base">Zentrale Eckdaten auf einen Blick einblenden</span>
+            </div>
+            <span class="disclosure-chevron">▸</span>
+          </summary>
+          <div class="disclosure-body pt-3">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div class="p-3.5 bg-[#F3F4F6] border border-[#D5D8DE]">
+                <div class="text-xs font-mono text-[#8D949E]">MANUELLER AUFWAND IST</div>
+                <div class="text-2xl font-display font-bold text-[#1A1D21] mt-1">
+                  <span class="kpi-counter" data-target="180" data-suffix=" Min./Wo.">180 Min./Wo.</span>
+                </div>
+                <div class="text-xs text-[#5A6069] mt-0.5">ca. 30 Krankmeldungen pro Woche</div>
+              </div>
+              <div class="p-3.5 bg-[#F3F4F6] border border-[#D5D8DE]">
+                <div class="text-xs font-mono text-[#8D949E]">SCHNITTSTELLEN-MODUS</div>
+                <div class="text-2xl font-display font-bold text-[#E30613] mt-1">Read-Only</div>
+                <div class="text-xs text-[#5A6069] mt-0.5">Lizenz- &amp; DSGVO-konformer Abgleich</div>
+              </div>
+              <div class="p-3.5 bg-[#F3F4F6] border border-[#D5D8DE]">
+                <div class="text-xs font-mono text-[#8D949E]">DEPLOYMENT-TOPOLOGIE</div>
+                <div class="text-2xl font-display font-bold text-[#1A1D21] mt-1">
+                  <span class="kpi-counter" data-target="5" data-suffix=" Container">5 Container</span>
+                </div>
+                <div class="text-xs text-[#5A6069] mt-0.5">Docker via render.yaml (Frankfurt)</div>
+              </div>
+              <div class="p-3.5 bg-[#F3F4F6] border border-[#D5D8DE]">
+                <div class="text-xs font-mono text-[#8D949E]">DATENSCHUTZ-ARCHITEKTUR</div>
+                <div class="text-2xl font-display font-bold text-[#1A1D21] mt-1">
+                  <span class="kpi-counter" data-target="100" data-suffix=" % UUID">100 % UUID</span>
+                </div>
+                <div class="text-xs text-[#5A6069] mt-0.5">Keine Klarnamen in Sync-Tabellen</div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FOLIE 2: AUSGANGSLAGE & RAHMENBEDINGUNGEN
+    ====================================================================== -->
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="2"
+      data-notes="Krankmeldungen liefen bisher über manuelle E-Mail-Verteiler sowie getrennte Pflege in WebUntis und Moodle, was rund drei Stunden pro Woche bindet. Für den neuen Kollegen: Eine Read-Only-Schnittstelle heißt hier, dass das System Daten nur lesend abruft und nicht in Produktivsysteme zurückschreibt; zusätzlich durften keine Echtdaten in der Entwicklung liegen.">
+      <div class="mb-4">
+        <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
+          Ausgangslage &amp; Rahmenbedingungen
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Linke 7 Spalten: Ausklappbares Ist-Prozess Diagramm -->
+        <div class="stagger stagger-2 lg:col-span-7">
+          <details class="bwi-disclosure">
+            <summary>
+              <div>
+                <div class="text-[11px] font-mono font-bold uppercase text-[#5A6069]">Ist-Analyse • Medienbruch</div>
+                <div class="font-bold text-[#1A1D21] text-base">Bisheriger manueller Ablauf (~6 Min. / Vorgang)</div>
+              </div>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-3">
+              <svg viewBox="0 0 620 270" class="w-full h-auto">
+                <defs>
+                  <marker id="arrowBwiRed" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#E30613" />
+                  </marker>
+                </defs>
+                <rect x="14" y="92" width="140" height="86" rx="4" fill="#F3F4F6" stroke="#1A1D21" stroke-width="1.8" />
+                <text x="84" y="126" text-anchor="middle" fill="#1A1D21" font-size="13" font-weight="700">Auszubildender</text>
+                <text x="84" y="145" text-anchor="middle" fill="#5A6069" font-size="11">E-Mail vor 08:00</text>
+                <text x="84" y="162" text-anchor="middle" fill="#E30613" font-size="10" font-weight="700">30x pro Woche</text>
+
+                <path d="M154,118 L225,52" stroke="#E30613" stroke-width="2" class="flow-line" marker-end="url(#arrowBwiRed)" />
+                <path d="M154,135 L225,135" stroke="#E30613" stroke-width="2" class="flow-line" marker-end="url(#arrowBwiRed)" />
+                <path d="M154,152 L225,218" stroke="#E30613" stroke-width="2" class="flow-line" marker-end="url(#arrowBwiRed)" />
+
+                <rect x="230" y="18" width="155" height="60" rx="4" fill="#FFFFFF" stroke="#8D949E" stroke-width="1.5" />
+                <text x="307" y="44" text-anchor="middle" fill="#1A1D21" font-size="12" font-weight="700">Sekretariat</text>
+                <text x="307" y="62" text-anchor="middle" fill="#5A6069" font-size="10.5">info@atiw.de</text>
+
+                <rect x="230" y="105" width="155" height="60" rx="4" fill="#FFFFFF" stroke="#8D949E" stroke-width="1.5" />
+                <text x="307" y="131" text-anchor="middle" fill="#1A1D21" font-size="12" font-weight="700">Lehrkräfte</text>
+                <text x="307" y="149" text-anchor="middle" fill="#5A6069" font-size="10.5">Wechselnde Empfänger</text>
+
+                <rect x="230" y="192" width="155" height="60" rx="4" fill="#FFFFFF" stroke="#8D949E" stroke-width="1.5" />
+                <text x="307" y="218" text-anchor="middle" fill="#1A1D21" font-size="12" font-weight="700">Ausbildungsbetrieb</text>
+                <text x="307" y="236" text-anchor="middle" fill="#5A6069" font-size="10.5">CC-Kopie</text>
+
+                <path d="M385,48 L445,72" stroke="#1A1D21" stroke-width="1.8" class="flow-line" marker-end="url(#arrowBwiRed)" />
+                <path d="M385,135 L445,190" stroke="#1A1D21" stroke-width="1.8" class="flow-line" marker-end="url(#arrowBwiRed)" />
+
+                <rect x="450" y="38" width="155" height="74" rx="4" fill="#FFFFFF" stroke="#E30613" stroke-width="2" />
+                <text x="527" y="68" text-anchor="middle" fill="#1A1D21" font-size="13" font-weight="700">WebUntis</text>
+                <text x="527" y="88" text-anchor="middle" fill="#5A6069" font-size="10.5">Händischer Eintrag + Attest</text>
+
+                <rect x="472" y="124" width="110" height="22" rx="2" fill="#E30613" />
+                <text x="527" y="139" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="700" font-family="JetBrains Mono">KEIN SYNC</text>
+
+                <rect x="450" y="158" width="155" height="74" rx="4" fill="#FFFFFF" stroke="#E30613" stroke-width="2" />
+                <text x="527" y="188" text-anchor="middle" fill="#1A1D21" font-size="13" font-weight="700">Moodle Sitzplan</text>
+                <text x="527" y="208" text-anchor="middle" fill="#5A6069" font-size="10.5">Parallele Nachpflege</text>
+              </svg>
+            </div>
+          </details>
+        </div>
+
+        <!-- Rechte 5 Spalten: Zwei ausklappbare technische Constraints -->
+        <div class="lg:col-span-5 flex flex-col gap-3.5">
+          <details class="stagger stagger-3 bwi-disclosure border-l-4 border-l-[#E30613]">
+            <summary>
+              <div>
+                <div class="text-[11px] font-mono font-bold text-[#E30613] uppercase">Constraint 01 • Lizenzrecht</div>
+                <div class="font-bold text-[#1A1D21] text-base">Striktes Schreibverbot in WebUntis</div>
+              </div>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-3">
+              <p class="text-sm text-[#5A6069] leading-relaxed">
+                Die Schullizenz erlaubt ausschließlich <strong>Read-Only-Abfragen</strong>. Schreibende Bots sind untersagt. Die Lösung darf daher nicht automatisch pushen, sondern muss <strong>Deltas erkennen und gezielt auf die Zielplattform verweisen</strong>.
+              </p>
+            </div>
+          </details>
+
+          <details class="stagger stagger-4 bwi-disclosure border-l-4 border-l-[#1A1D21]">
+            <summary>
+              <div>
+                <div class="text-[11px] font-mono font-bold text-[#1A1D21] uppercase">Constraint 02 • DSGVO &amp; Infrastruktur</div>
+                <div class="font-bold text-[#1A1D21] text-base">Keine Echtdaten &amp; kein lokales Docker</div>
+              </div>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-3">
+              <p class="text-sm text-[#5A6069] leading-relaxed">
+                Produktivdaten sind für Entwicklungsarbeiten gesperrt (Einsatz synthetischer Spieldaten + UUID-Pseudonyme). Zudem fehlten Adminrechte für Docker auf Schulrechnern.
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FOLIE 3: SOLL-ARCHITEKTUR & MAKE-OR-BUY
+    ====================================================================== -->
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="3"
+      data-notes="Statt schreibender Eingriffe habe ich eine zentrale Abgleich-, Delta- und Verweisinstanz auf Basis von Open-Source-Komponenten entworfen, die Abweichungen erkennt und gezielt auf die nachzupflegende Plattform verweist. Ein passendes Standardprodukt gab es am Markt nicht, weshalb die Eigenentwicklung den klareren Weg bot.">
+      <div class="mb-4">
+        <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
+          Soll-Architektur &amp; Make-or-Buy
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Ausklappbares Soll-Diagramm -->
+        <div class="stagger stagger-2 lg:col-span-7">
+          <details class="bwi-disclosure">
+            <summary>
+              <div>
+                <div class="text-[11px] font-mono font-bold uppercase text-[#1A1D21]">Prozess-Transformation</div>
+                <div class="font-bold text-[#1A1D21] text-base">Interaktiver Vergleich: Ist-Zustand vs. Soll-Middleware</div>
+              </div>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span id="morph-status-title" class="text-xs font-mono font-bold uppercase text-[#1A1D21]">
+                  Soll-Architektur: Zentrale Middleware
+                </span>
+                <div class="inline-flex bg-[#F3F4F6] p-1 border border-[#D5D8DE] rounded-md">
+                  <button id="btn-state-ist" type="button" class="px-3 py-1 text-xs font-mono font-semibold text-[#5A6069] hover:text-[#1A1D21] rounded cursor-pointer transition">
+                    Ist-Zustand
+                  </button>
+                  <button id="btn-state-soll" type="button" class="px-3 py-1 text-xs font-mono font-bold bg-[#E30613] text-white rounded cursor-pointer transition">
+                    Soll-Architektur
+                  </button>
+                </div>
+              </div>
+
+              <svg viewBox="0 0 560 275" class="w-full h-auto">
+                <defs>
+                  <marker id="arrowDark" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#1A1D21" />
+                  </marker>
+                </defs>
+
+                <g id="m-node-1" class="morph-node" transform="translate(15, 12)">
+                  <rect id="m-rect-1" class="morph-rect" width="530" height="48" rx="4" fill="#F3F4F6" stroke="#1A1D21" stroke-width="1.6" />
+                  <text id="m-t1-a" x="18" y="29" fill="#E30613" font-size="12" font-weight="700" font-family="JetBrains Mono">01 EINGANG</text>
+                  <text id="m-t1-b" x="135" y="29" fill="#1A1D21" font-size="12" font-weight="600">Zentrale Meldung an einen definierten Endpunkt</text>
+                </g>
+
+                <path d="M280,60 L280,84" stroke="#1A1D21" stroke-width="2" marker-end="url(#arrowDark)" />
+
+                <g id="m-node-2" class="morph-node" transform="translate(15, 88)">
+                  <rect id="m-rect-2" class="morph-rect" width="530" height="62" rx="4" fill="#1A1D21" stroke="#E30613" stroke-width="2.2" />
+                  <text id="m-t2-a" x="18" y="26" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="JetBrains Mono">02 atiw-sync-hub (PHP 8.3 / Laravel Middleware)</text>
+                  <text id="m-t2-b" x="18" y="46" fill="#D5D8DE" font-size="11">Validierung (HTTP 422) • Read-Only WebUntis Sync • SHA-256 Delta-Engine</text>
+                </g>
+
+                <path d="M280,150 L280,174" stroke="#1A1D21" stroke-width="2" marker-end="url(#arrowDark)" />
+
+                <g id="m-node-3" class="morph-node" transform="translate(15, 178)">
+                  <rect id="m-rect-3" class="morph-rect" width="256" height="82" rx="4" fill="#FFFFFF" stroke="#1A1D21" stroke-width="1.6" />
+                  <text id="m-t3-a" x="16" y="25" fill="#E30613" font-size="12" font-weight="700">03 Zielplattform-Verweis</text>
+                  <text id="m-t3-b" x="16" y="45" fill="#1A1D21" font-size="11.5" font-weight="600">Offene Deltas gezielt markieren</text>
+                  <text id="m-t3-c" x="16" y="64" fill="#5A6069" font-size="10.5">Direktlink zu WebUntis / Moodle</text>
+                </g>
+
+                <g id="m-node-4" class="morph-node" transform="translate(289, 178)">
+                  <rect id="m-rect-4" class="morph-rect" width="256" height="82" rx="4" fill="#FFFFFF" stroke="#8D949E" stroke-width="1.6" />
+                  <text id="m-t4-a" x="16" y="25" fill="#1A1D21" font-size="12" font-weight="700">04 Audit &amp; Transparenz</text>
+                  <text id="m-t4-b" x="16" y="45" fill="#1A1D21" font-size="11.5" font-weight="600">Dashboard, Logs &amp; Swagger UI</text>
+                  <text id="m-t4-c" x="16" y="64" fill="#5A6069" font-size="10.5">Pseudonymisierte UUID-Datensätze</text>
+                </g>
+              </svg>
+            </div>
+          </details>
+        </div>
+
+        <!-- Ausklappbare Make-or-Buy Gegenüberstellung -->
+        <div class="stagger stagger-3 lg:col-span-5">
+          <details class="bwi-disclosure">
+            <summary>
+              <div>
+                <div class="text-[11px] font-mono font-bold uppercase text-[#E30613]">Make-or-Buy-Abwägung</div>
+                <div class="font-bold text-[#1A1D21] text-base">Warum Eigenentwicklung statt Standardprodukt?</div>
+              </div>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-3">
+              <div class="space-y-3 text-xs sm:text-sm">
+                <div class="p-3 bg-[#F3F4F6] border border-[#D5D8DE]">
+                  <div class="font-bold text-[#1A1D21]">1. Lesender Abgleich + Sitzplan-Verweis</div>
+                  <div class="text-[#5A6069] mt-0.5">Standard-Konnektoren setzen auf Schreibzugriff; eine gezielte Verweislogik auf Moodle existiert am Markt nicht.</div>
+                </div>
+                <div class="p-3 bg-[#F3F4F6] border border-[#D5D8DE]">
+                  <div class="font-bold text-[#1A1D21]">2. Native UUID-Pseudonymisierung</div>
+                  <div class="text-[#5A6069] mt-0.5">Datenschutz nach DSGVO Art. 5 &amp; Art. 32 direkt im Datenmodell verankert statt nachträglich angeflanscht.</div>
+                </div>
+                <div class="p-3 bg-[#F3F4F6] border border-[#D5D8DE]">
+                  <div class="font-bold text-[#1A1D21]">3. Keine laufenden Lizenzgebühren</div>
+                  <div class="text-[#5A6069] mt-0.5">Reiner Open-Source-Stack (PHP, Laravel, Vue.js, Docker) erlaubt kostenfreie Übergabe als BWI-Spende.</div>
+                </div>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-[#D5D8DE] flex items-center justify-between text-xs font-mono">
+                <span class="text-[#5A6069]">Entscheidung:</span>
+                <span class="font-bold text-[#1A1D21]">MAKE (Eigenentwicklung)</span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FOLIE 4: SYSTEMARCHITEKTUR AUF RENDER
+    ====================================================================== -->
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="4"
+      data-notes="Da auf den Schulrechnern lokale Docker-Hosts durch fehlende Adminrechte und deaktivierte Virtualisierung blockiert waren, habe ich die Umgebung über render.yaml in fünf Docker-Container in der EU-Region Frankfurt verlagert. Einen eigenen Entra-ID-Container habe ich nach Aufwand-Nutzen-Abwägung wieder verworfen und stattdessen auf schlanke Laravel-Authentifizierung gesetzt.">
+      <div class="mb-4">
+        <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
+          Systemarchitektur auf Render
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Ausklappbares 5-Service Architekturdiagramm -->
+        <div class="stagger stagger-2 lg:col-span-8">
+          <details class="bwi-disclosure">
+            <summary>
+              <div>
+                <div class="text-[11px] font-mono font-bold uppercase text-[#1A1D21]">Render Cloud Topology • Frankfurt (render.yaml)</div>
+                <div class="font-bold text-[#1A1D21] text-base">Interaktive 5-Container-Architektur anzeigen</div>
+              </div>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-3">
+              <svg id="arch-svg" viewBox="0 0 680 300" class="w-full h-auto">
+                <defs>
+                  <marker id="arrowArch" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#1A1D21" />
+                  </marker>
+                  <marker id="arrowArchRed" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#E30613" />
+                  </marker>
+                </defs>
+
+                <rect x="6" y="6" width="668" height="288" rx="6" fill="#F8F9FA" stroke="#8D949E" stroke-dasharray="5 4" stroke-width="1.5" />
+
+                <g class="arch-node" data-service="runner">
+                  <rect x="26" y="22" width="198" height="70" rx="4" fill="#FFFFFF" stroke="#1A1D21" stroke-width="1.8" />
+                  <text x="125" y="50" text-anchor="middle" fill="#1A1D21" font-size="13" font-weight="700" font-family="JetBrains Mono">untis-sync-runner</text>
+                  <text x="125" y="70" text-anchor="middle" fill="#5A6069" font-size="11">Cron / Worker-Container</text>
+                </g>
+
+                <g class="arch-node" data-service="webuntis">
+                  <rect x="456" y="22" width="198" height="70" rx="4" fill="#FFFFFF" stroke="#1A1D21" stroke-width="1.8" />
+                  <text x="555" y="50" text-anchor="middle" fill="#1A1D21" font-size="13" font-weight="700" font-family="JetBrains Mono">untis-webuntis</text>
+                  <text x="555" y="70" text-anchor="middle" fill="#5A6069" font-size="11">Vue.js 3 / Vite Oberfläche</text>
+                </g>
+
+                <g class="arch-node" data-service="hub">
+                  <rect x="190" y="114" width="300" height="80" rx="4" fill="#1A1D21" stroke="#E30613" stroke-width="2.6" />
+                  <text x="340" y="142" text-anchor="middle" fill="#FFFFFF" font-size="14.5" font-weight="700" font-family="JetBrains Mono">untis-sync-hub</text>
+                  <text x="340" y="162" text-anchor="middle" fill="#E30613" font-size="11.5" font-weight="700">PHP 8.3 • Laravel • DeltaSyncService</text>
+                  <text x="340" y="180" text-anchor="middle" fill="#D5D8DE" font-size="10.5">Dashboard • REST-API • Swagger UI</text>
+                </g>
+
+                <g class="arch-node" data-service="moodle">
+                  <rect x="26" y="208" width="198" height="70" rx="4" fill="#FFFFFF" stroke="#5A6069" stroke-width="1.8" />
+                  <text x="125" y="236" text-anchor="middle" fill="#1A1D21" font-size="13" font-weight="700" font-family="JetBrains Mono">untis-moodle</text>
+                  <text x="125" y="256" text-anchor="middle" fill="#5A6069" font-size="11">Moodle-Testinstanz (Verweis)</text>
+                </g>
+
+                <g class="arch-node" data-service="mock">
+                  <rect x="456" y="208" width="198" height="70" rx="4" fill="#FFFFFF" stroke="#5A6069" stroke-width="1.8" />
+                  <text x="555" y="236" text-anchor="middle" fill="#1A1D21" font-size="13" font-weight="700" font-family="JetBrains Mono">openuntis-mock</text>
+                  <text x="555" y="256" text-anchor="middle" fill="#5A6069" font-size="11">Read-Only WebUntis API-Mock</text>
+                </g>
+
+                <path data-edge="runner" d="M125,92 L125,146 L185,146" fill="none" stroke="#E30613" stroke-width="2" class="arch-edge flow-line" marker-end="url(#arrowArchRed)" />
+                <text x="115" y="124" text-anchor="end" fill="#E30613" font-size="10" font-weight="700" font-family="JetBrains Mono">Trigger</text>
+
+                <path data-edge="webuntis" d="M456,57 L390,57 L390,109" fill="none" stroke="#1A1D21" stroke-width="2" class="arch-edge flow-line" marker-end="url(#arrowArch)" />
+                <text x="435" y="100" text-anchor="middle" fill="#1A1D21" font-size="10" font-weight="700" font-family="JetBrains Mono">REST / JSON</text>
+
+                <path data-edge="moodle" d="M190,172 L125,172 L125,203" fill="none" stroke="#5A6069" stroke-width="2" stroke-dasharray="4 4" class="arch-edge" marker-end="url(#arrowArch)" />
+                <text x="115" y="192" text-anchor="end" fill="#5A6069" font-size="10" font-weight="600">Zielverweis</text>
+
+                <path data-edge="mock" d="M490,172 L555,172 L555,203" fill="none" stroke="#E30613" stroke-width="2" class="arch-edge flow-line" marker-end="url(#arrowArchRed)" />
+                <text x="564" y="192" text-anchor="start" fill="#E30613" font-size="10" font-weight="700" font-family="JetBrains Mono">getAbsences()</text>
+              </svg>
+
+              <div id="arch-inspector" class="mt-2.5 px-3.5 py-2 bg-[#1A1D21] text-white text-xs font-mono flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[#E30613] font-bold" id="insp-name">untis-sync-hub (Core)</span>
+                <span class="text-[#D5D8DE]" id="insp-desc">Laravel 11 • PHP 8.3 • Steuert DeltaSyncService, Dashboard &amp; OpenAPI</span>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Ausklappbare Architektur-Trade-offs -->
+        <div class="lg:col-span-4 space-y-3">
+          <details class="stagger stagger-3 bwi-disclosure border-l-4 border-l-[#1A1D21]">
+            <summary>
+              <span class="text-xs font-mono font-bold text-[#1A1D21]">TRADE-OFF 01 • INFRASTRUKTUR</span>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-2.5">
+              <p class="text-xs sm:text-sm text-[#5A6069] leading-relaxed">
+                <strong>Render Cloud statt lokalem Docker:</strong> Umgeht fehlende Adminrechte auf Schulrechnern und sichert EU-Datenstandort Frankfurt.
+              </p>
+            </div>
+          </details>
+
+          <details class="stagger stagger-4 bwi-disclosure border-l-4 border-l-[#E30613]">
+            <summary>
+              <span class="text-xs font-mono font-bold text-[#E30613]">TRADE-OFF 02 • AUTHENTIFIZIERUNG</span>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-2.5">
+              <p class="text-xs sm:text-sm text-[#5A6069] leading-relaxed">
+                <strong>Entra-ID-Container verworfen:</strong> Testweise integriert, aber wegen unverhältnismäßigem Overhead zugunsten schlanker Laravel-Auth entfernt.
+              </p>
+            </div>
+          </details>
+
+          <details class="stagger stagger-5 bwi-disclosure border-l-4 border-l-[#8D949E]">
+            <summary>
+              <span class="text-xs font-mono font-bold text-[#5A6069]">TRADE-OFF 03 • PERSISTENZ</span>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-2.5">
+              <p class="text-xs sm:text-sm text-[#5A6069] leading-relaxed">
+                <strong>Render Free Tier (0,00 EUR):</strong> Container-Reset nach Inaktivität für Abnahme akzeptiert; Managed PostgreSQL für Echtbetrieb eingeplant.
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FOLIE 5: DATENMODELL & DATENSCHUTZ (UUID)
+    ====================================================================== -->
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="5"
+      data-notes="Das relationale Schema über Laravel-Migrationen trennt Klassen, pseudonymisierte Schülerdatensätze, Fehlzeiten, DELTA_AUDIT und SYNC_LOG. Für den neuen Kollegen: UUID-Pseudonymisierung bedeutet, dass Datensätze über eine eindeutige Zufalls-ID (pseudonym_id) verknüpft werden statt über Klarnamen.">
+      <div class="mb-4">
+        <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
+          Datenmodell &amp; Datenschutz (UUID)
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Ausklappbares ERM -->
+        <div class="stagger stagger-2 lg:col-span-8">
+          <details class="bwi-disclosure">
+            <summary>
+              <div>
+                <div class="text-[11px] font-mono font-bold uppercase text-[#5A6069]">DSGVO Art. 5 &amp; Art. 32</div>
+                <div class="font-bold text-[#1A1D21] text-base">Relationales ERM-Datenmodell (Krähenfuß-Notation)</div>
+              </div>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-3">
+              <svg viewBox="0 0 680 295" class="w-full h-auto font-mono">
+                <g transform="translate(14, 10)">
+                  <rect width="185" height="94" rx="4" fill="#FFFFFF" stroke="#1A1D21" stroke-width="1.8" />
+                  <rect width="185" height="26" rx="2" fill="#5A6069" />
+                  <text x="92" y="18" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">KLASSE</text>
+                  <text x="12" y="45" fill="#E30613" font-size="11" font-weight="700">PK id : bigint</text>
+                  <text x="12" y="64" fill="#1A1D21" font-size="11">   name : string</text>
+                  <text x="12" y="83" fill="#5A6069" font-size="11">UK untis_id : int</text>
+                </g>
+
+                <line x1="106" y1="104" x2="106" y2="168" stroke="#1A1D21" stroke-width="1.8" />
+                <line x1="98" y1="112" x2="114" y2="112" stroke="#1A1D21" stroke-width="1.8" />
+                <circle cx="106" cy="152" r="4" fill="#FFFFFF" stroke="#1A1D21" stroke-width="1.8" />
+                <path d="M98,168 L106,158 L114,168" fill="none" stroke="#1A1D21" stroke-width="1.8" />
+
+                <g transform="translate(14, 170)">
+                  <rect width="208" height="114" rx="4" fill="#FFFFFF" stroke="#E30613" stroke-width="2.2" />
+                  <rect width="208" height="26" rx="2" fill="#E30613" />
+                  <text x="104" y="18" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">SCHUELER</text>
+                  <text x="12" y="45" fill="#E30613" font-size="11" font-weight="700">PK id : bigint</text>
+                  <text x="12" y="64" fill="#1A1D21" font-size="11" font-weight="700">UK pseudonym_id : uuid</text>
+                  <text x="12" y="83" fill="#5A6069" font-size="11">FK klasse_id : bigint</text>
+                  <text x="12" y="102" fill="#5A6069" font-size="11">UK untis_person_id : int</text>
+                </g>
+
+                <line x1="222" y1="226" x2="276" y2="226" stroke="#1A1D21" stroke-width="1.8" />
+                <line x1="230" y1="218" x2="230" y2="234" stroke="#1A1D21" stroke-width="1.8" />
+                <circle cx="259" cy="226" r="4" fill="#FFFFFF" stroke="#1A1D21" stroke-width="1.8" />
+                <path d="M276,218 L265,226 L276,234" fill="none" stroke="#1A1D21" stroke-width="1.8" />
+
+                <g transform="translate(278, 154)">
+                  <rect width="225" height="132" rx="4" fill="#FFFFFF" stroke="#1A1D21" stroke-width="2" />
+                  <rect width="225" height="26" rx="2" fill="#1A1D21" />
+                  <text x="112" y="18" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">ABWESENHEIT</text>
+                  <text x="12" y="45" fill="#E30613" font-size="10.5" font-weight="700">PK id : bigint</text>
+                  <text x="12" y="63" fill="#5A6069" font-size="10.5">FK schueler_id : bigint</text>
+                  <text x="12" y="81" fill="#1A1D21" font-size="10.5">   start / end_datum</text>
+                  <text x="12" y="99" fill="#1A1D21" font-size="10.5">   sync_status / ziel</text>
+                  <text x="12" y="117" fill="#E30613" font-size="10.5" font-weight="700">   hash_value : sha256</text>
+                </g>
+
+                <line x1="390" y1="118" x2="390" y2="154" stroke="#1A1D21" stroke-width="1.8" />
+                <line x1="382" y1="146" x2="398" y2="146" stroke="#1A1D21" stroke-width="1.8" />
+                <path d="M382,118 L390,128 L398,118" fill="none" stroke="#1A1D21" stroke-width="1.8" />
+
+                <g transform="translate(278, 10)">
+                  <rect width="225" height="108" rx="4" fill="#FFFFFF" stroke="#5A6069" stroke-width="1.8" />
+                  <rect width="225" height="26" rx="2" fill="#5A6069" />
+                  <text x="112" y="18" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">DELTA_AUDIT</text>
+                  <text x="12" y="45" fill="#E30613" font-size="10.5" font-weight="700">PK id : bigint</text>
+                  <text x="12" y="63" fill="#5A6069" font-size="10.5">FK abwesenheit_id : bigint</text>
+                  <text x="12" y="81" fill="#1A1D21" font-size="10.5" font-weight="600">   old_hash / new_hash</text>
+                  <text x="12" y="99" fill="#5A6069" font-size="10.5">   changed_at : datetime</text>
+                </g>
+
+                <g transform="translate(518, 80)">
+                  <rect width="148" height="126" rx="4" fill="#FFFFFF" stroke="#1A1D21" stroke-width="1.8" />
+                  <rect width="148" height="26" rx="2" fill="#1A1D21" />
+                  <text x="74" y="18" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">SYNC_LOG</text>
+                  <text x="10" y="45" fill="#E30613" font-size="10" font-weight="700">PK id : bigint</text>
+                  <text x="10" y="64" fill="#1A1D21" font-size="10">   timestamp</text>
+                  <text x="10" y="83" fill="#1A1D21" font-size="10">   status_code</text>
+                  <text x="10" y="102" fill="#1A1D21" font-size="10">   records_proc.</text>
+                  <text x="10" y="120" fill="#E30613" font-size="10" font-weight="700">   error_message</text>
+                </g>
+              </svg>
+            </div>
+          </details>
+        </div>
+
+        <!-- Ausklappbare Kernpunkte -->
+        <div class="lg:col-span-4 space-y-3">
+          <details class="stagger stagger-3 bwi-disclosure border-t-4 border-t-[#E30613]">
+            <summary>
+              <span class="font-bold text-[#1A1D21] text-sm">Zero-PII in Sync-Tabellen</span>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-2.5">
+              <p class="text-xs sm:text-sm text-[#5A6069] leading-relaxed">
+                Keine Speicherung von Klarnamen. Die Zuordnung erfolgt über die nicht rückrechenbare <code class="text-[#1A1D21] font-bold">pseudonym_id</code> (UUID).
+              </p>
+            </div>
+          </details>
+
+          <details class="stagger stagger-4 bwi-disclosure border-t-4 border-t-[#1A1D21]">
+            <summary>
+              <span class="font-bold text-[#1A1D21] text-sm">Hash-Historie in DELTA_AUDIT</span>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-2.5">
+              <p class="text-xs sm:text-sm text-[#5A6069] leading-relaxed">
+                Wird ein Attest nachgereicht, dokumentiert <code class="text-[#1A1D21] font-bold">DELTA_AUDIT</code> den Übergang von <code class="text-[#E30613] font-bold">old_hash</code> zu <code class="text-[#1A1D21] font-bold">new_hash</code>.
+              </p>
+            </div>
+          </details>
+
+          <details class="stagger stagger-5 bwi-disclosure border-t-4 border-t-[#8D949E]">
+            <summary>
+              <span class="font-bold text-[#1A1D21] text-sm">Laufzeit-Monitoring (SYNC_LOG)</span>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-2.5">
+              <p class="text-xs sm:text-sm text-[#5A6069] leading-relaxed">
+                <code class="text-[#1A1D21] font-bold">SYNC_LOG</code> erfasst jeden Worker-Durchlauf samt HTTP-Status und Fehlerprotokoll.
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FOLIE 6: SHA-256-DELTA-ENGINE & RESILIENZ
+    ====================================================================== -->
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="6"
+      data-notes="In evaluateDelta() erzeuge ich aus normalisierten Datensatzfeldern einen SHA-256-Hash und vergleiche ihn gegen den gespeicherten Hash-Bestand. Für den neuen Kollegen: Ein SHA-256-Hash ist ein deterministischer Prüf-Fingerabdruck – ändert sich ein relevanter Wert, ändert sich auch der Hash sofort. Exponential Backoff bedeutet, dass bei Timeouts gestaffelt neu versucht wird.">
+      <div class="mb-4">
+        <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
+          SHA-256-Delta-Engine &amp; Resilienz
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Links: Ausklappbare Pipeline-Mechanik -->
+        <div class="stagger stagger-2 lg:col-span-5">
+          <details class="bwi-disclosure">
+            <summary>
+              <div>
+                <div class="text-[11px] font-mono font-bold uppercase text-[#5A6069]">Laufzeitverhalten</div>
+                <div class="font-bold text-[#1A1D21] text-base">Resilienz- &amp; Abgleich-Pipeline (O(n))</div>
+              </div>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-3 space-y-2.5 text-xs sm:text-sm">
+              <div class="p-3 bg-[#F3F4F6] border-l-4 border-l-[#1A1D21]">
+                <div class="font-bold text-[#1A1D21]">1. Safe-Logout im finally-Block</div>
+                <div class="text-[#5A6069] text-xs mt-0.5">Verhindert verwaiste API-Sessions bei Ausnahmen während <code class="text-[#1A1D21] font-semibold">getAbsences()</code>.</div>
+              </div>
+              <div class="p-3 bg-[#F3F4F6] border-l-4 border-l-[#E30613]">
+                <div class="font-bold text-[#1A1D21]">2. O(1) SHA-256-Delta-Check</div>
+                <div class="text-[#5A6069] text-xs mt-0.5">Deterministischer Fingerabdruck über Zeitraum und Attest-Status statt Feld-für-Feld-Diff.</div>
+              </div>
+              <div class="p-3 bg-[#F3F4F6] border-l-4 border-l-[#5A6069]">
+                <div class="font-bold text-[#1A1D21]">3. Exponential Backoff (max. 3 Retries)</div>
+                <div class="text-[#5A6069] text-xs mt-0.5">Gestaffelte Wiederholung bei Timeouts ohne halbe Transaktionen.</div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Rechts: Ausklappbares PHP 8.3 Code-Snippet -->
+        <div class="stagger stagger-3 lg:col-span-7">
+          <details class="bwi-disclosure bwi-disclosure-dark">
+            <summary>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-1.5 rounded-full bg-[#E30613]"></span>
+                <span class="font-mono font-bold text-sm text-white">DeltaSyncService.php — evaluateDelta() &amp; Hash-Simulator</span>
+              </div>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-3">
+              <div class="flex items-center justify-end gap-1 mb-2.5">
+                <button type="button" data-hash-case="new" class="hash-sim-btn px-2 py-0.5 text-[11px] font-mono font-bold bg-[#E30613] text-white rounded cursor-pointer">Neu</button>
+                <button type="button" data-hash-case="updated" class="hash-sim-btn px-2 py-0.5 text-[11px] font-mono text-[#D5D8DE] hover:text-white rounded cursor-pointer">Attest +</button>
+                <button type="button" data-hash-case="synced" class="hash-sim-btn px-2 py-0.5 text-[11px] font-mono text-[#D5D8DE] hover:text-white rounded cursor-pointer">Identisch</button>
+              </div>
+
+              <pre class="text-xs sm:text-[13px] leading-relaxed overflow-x-auto font-mono text-[#F3F4F6]"><code><span class="text-[#8D949E]">public function</span> <span class="text-white font-bold">evaluateDelta</span>(<span class="text-[#8D949E]">array</span> $remoteRecord, ?<span class="text-white">Abwesenheit</span> $local): <span class="text-[#8D949E]">array</span>
+{
+    $newHash = <span class="text-white font-semibold">hash</span>(<span class="text-[#F87171]">'sha256'</span>, <span class="text-white font-semibold">implode</span>(<span class="text-[#F87171]">','</span>, [
+        $remoteRecord[<span class="text-[#F87171]">'untis_person_id'</span>], $remoteRecord[<span class="text-[#F87171]">'start_datum'</span>],
+        $remoteRecord[<span class="text-[#F87171]">'end_datum'</span>],       $remoteRecord[<span class="text-[#F87171]">'status'</span>],
+    ]));
+
+<span id="branch-new" class="code-branch active-branch">    <span class="text-[#8D949E]">if</span> (!$local) {
+        <span class="text-[#8D949E]">return</span> [<span class="text-[#F87171]">'sync_status'</span> =&gt; <span class="text-[#F87171]">'NEW'</span>, <span class="text-[#F87171]">'target_platform'</span> =&gt; <span class="text-[#F87171]">'MOODLE'</span>, <span class="text-[#F87171]">'hash'</span> =&gt; $newHash];
+    }</span>
+<span id="branch-updated" class="code-branch dimmed-branch">    <span class="text-[#8D949E]">return</span> $local-&gt;hash_value !== $newHash
+        ? [<span class="text-[#F87171]">'sync_status'</span> =&gt; <span class="text-[#F87171]">'UPDATED'</span>, <span class="text-[#F87171]">'target_platform'</span> =&gt; <span class="text-[#F87171]">'WEBUNTIS'</span>, <span class="text-[#F87171]">'hash'</span> =&gt; $newHash]</span>
+<span id="branch-synced" class="code-branch dimmed-branch">        : [<span class="text-[#F87171]">'sync_status'</span> =&gt; <span class="text-[#D5D8DE]">'SYNCED'</span>,  <span class="text-[#F87171]">'target_platform'</span> =&gt; <span class="text-[#8D949E]">null</span>,       <span class="text-[#F87171]">'hash'</span> =&gt; $newHash];</span>
+}</code></pre>
+
+              <div class="mt-3 pt-2.5 border-t border-[#323741] flex flex-wrap justify-between items-center gap-2 text-[11px] font-mono">
+                <span class="text-[#8D949E]">SHA-256: <strong id="live-sha-preview" class="text-white">8f4e9c2a...d91b</strong></span>
+                <span id="live-verweis-badge" class="px-2 py-0.5 bg-[#E30613] text-white font-bold">→ Verweis: MOODLE (NEW)</span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FOLIE 7: LIVE-DEMO & DASHBOARD-ANSICHT
+    ====================================================================== -->
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="7"
+      data-notes="Hier folgt unsere kompakte Live-Demo (ca. 1,5–2 Minuten): Wir wechseln in die aktive Render-Instanz, lösen einen Synchronisationslauf aus, prüfen ein erkanntes Delta inklusive Zielplattform-Verweis und werfen einen Blick in SYNC_LOG. Falls der Render Free Tier schläft, dient diese interaktive Oberfläche als direkter Fallback.">
+      <div class="mb-4">
+        <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
+          Live-Demo &amp; Dashboard-Ansicht
+        </h2>
+      </div>
+
+      <div class="space-y-3.5">
+        <!-- Ausklappbarer Live-Demo Ablaufplan (1,5 - 2 Min.) -->
+        <details class="stagger stagger-2 bwi-disclosure border-l-4 border-l-[#E30613]">
+          <summary>
+            <div class="flex items-center gap-3">
+              <span class="px-2 py-0.5 text-xs font-mono font-bold bg-[#E30613] text-white">LIVE-DEMO (1,5–2 MIN.)</span>
+              <span class="font-bold text-[#1A1D21] text-sm sm:text-base">Geplanter Demo-Pfad &amp; Free-Tier-Absicherung</span>
+            </div>
+            <span class="disclosure-chevron">▸</span>
+          </summary>
+          <div class="disclosure-body pt-3">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs sm:text-sm">
+              <div class="p-3 bg-[#F3F4F6] border border-[#D5D8DE]">
+                <div class="font-mono font-bold text-[#E30613]">01 • MELDUNG</div>
+                <div class="text-[#1A1D21] font-semibold mt-0.5">Krankmeldung / Attest im Mock anlegen</div>
+              </div>
+              <div class="p-3 bg-[#F3F4F6] border border-[#D5D8DE]">
+                <div class="font-mono font-bold text-[#1A1D21]">02 • SYNC</div>
+                <div class="text-[#1A1D21] font-semibold mt-0.5">Abgleichlauf manuell im Hub triggern</div>
+              </div>
+              <div class="p-3 bg-[#F3F4F6] border border-[#D5D8DE]">
+                <div class="font-mono font-bold text-[#1A1D21]">03 • VERWEIS</div>
+                <div class="text-[#1A1D21] font-semibold mt-0.5">Delta &amp; Zielplattform-Link prüfen</div>
+              </div>
+              <div class="p-3 bg-[#F3F4F6] border border-[#D5D8DE]">
+                <div class="font-mono font-bold text-[#5A6069]">04 • AUDIT</div>
+                <div class="text-[#1A1D21] font-semibold mt-0.5">Eintrag in <code class="font-bold">SYNC_LOG</code> verifizieren</div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Ausklappbares Interaktives Dashboard-Mockup -->
+        <details class="stagger stagger-3 bwi-disclosure">
+          <summary>
+            <div>
+              <div class="text-[11px] font-mono font-bold uppercase text-[#5A6069]">UI &amp; Swagger Schnittstelle</div>
+              <div class="font-bold text-[#1A1D21] text-base">Interaktives Dashboard-Vorschau-Panel öffnen</div>
+            </div>
+            <span class="disclosure-chevron">▸</span>
+          </summary>
+          <div class="disclosure-body pt-3">
+            <div class="border border-[#1A1D21] overflow-hidden">
+              <div class="grid grid-cols-1 md:grid-cols-12">
+                <div class="md:col-span-3 bg-[#1A1D21] text-white p-4 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center gap-2 font-mono font-bold text-sm mb-4">
+                      <span class="w-4 h-1.5 rounded-full bg-[#E30613]"></span>
+                      <span>atiw-sync-hub</span>
+                    </div>
+                    <nav class="space-y-1 text-xs font-medium">
+                      <div class="px-3 py-1.5 bg-[#E30613] text-white font-bold">Dashboard &amp; Deltas</div>
+                      <div class="px-3 py-1.5 text-[#D5D8DE]">Sync-Logs (Audit)</div>
+                      <div class="px-3 py-1.5 text-[#D5D8DE] font-mono">{...} Swagger UI API</div>
+                      <div class="px-3 py-1.5 text-[#D5D8DE]">WebUntis / Moodle Mock</div>
+                    </nav>
+                  </div>
+                </div>
+
+                <div class="md:col-span-9 p-4 bg-white">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="font-bold text-[#1A1D21] text-sm">Synchronisations-Übersicht</div>
+                    <div class="flex items-center gap-2">
+                      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-mono font-semibold bg-[#F3F4F6] text-[#1A1D21] border border-[#D5D8DE]">
+                        <span class="w-2 h-2 rounded-full bg-[#1A1D21]"></span>
+                        Render FRA Aktiv
+                      </span>
+                      <button id="demo-sync-btn" type="button" class="px-3 py-1 text-xs font-mono font-bold bg-[#E30613] hover:bg-[#B8040F] text-white transition cursor-pointer">
+                        ↻ Sync auslösen
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2.5 mb-3">
+                    <div class="p-2.5 bg-[#F3F4F6] border border-[#D5D8DE]">
+                      <div class="text-[10px] font-mono text-[#5A6069]">OFFENE DELTAS</div>
+                      <div id="demo-open-deltas" class="text-xl font-display font-bold text-[#E30613]">65</div>
+                    </div>
+                    <div class="p-2.5 bg-[#F3F4F6] border border-[#D5D8DE]">
+                      <div class="text-[10px] font-mono text-[#5A6069]">SYNCHRONISIERT</div>
+                      <div id="demo-synced-count" class="text-xl font-display font-bold text-[#1A1D21]">40</div>
+                    </div>
+                    <div class="p-2.5 bg-[#F3F4F6] border border-[#D5D8DE]">
+                      <div class="text-[10px] font-mono text-[#5A6069]">LETZTER LAUF</div>
+                      <div id="demo-last-sync" class="text-sm font-bold text-[#1A1D21] mt-1">Vor 1 Min.</div>
+                    </div>
+                  </div>
+
+                  <div class="border border-[#D5D8DE] overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                      <thead class="bg-[#F3F4F6] text-[#1A1D21] border-b border-[#D5D8DE] font-mono font-bold">
+                        <tr>
+                          <th class="py-2 px-3">Pseudonym-ID (UUID)</th>
+                          <th class="py-2 px-3">Klasse</th>
+                          <th class="py-2 px-3">Status</th>
+                          <th class="py-2 px-3">Zielplattform-Verweis</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-[#D5D8DE] text-[#1A1D21]">
+                        <tr>
+                          <td class="py-2 px-3 font-mono font-semibold">49ab2f32-49aec</td>
+                          <td class="py-2 px-3">FIA25A</td>
+                          <td class="py-2 px-3"><span class="px-2 py-0.5 font-mono font-bold bg-[#FEE2E2] text-[#E30613]">UPDATED</span></td>
+                          <td class="py-2 px-3 font-bold text-[#E30613]">In WebUntis prüfen →</td>
+                        </tr>
+                        <tr>
+                          <td class="py-2 px-3 font-mono font-semibold">21ca5698-21cec</td>
+                          <td class="py-2 px-3">FIS25B</td>
+                          <td class="py-2 px-3"><span class="px-2 py-0.5 font-mono font-bold bg-[#1A1D21] text-white">NEW</span></td>
+                          <td class="py-2 px-3 font-bold text-[#1A1D21]">In Moodle nachtragen →</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FOLIE 8: QUALITÄTSSICHERUNG & TESTFÄLLE
+    ====================================================================== -->
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="8"
+      data-notes="Abgesichert habe ich die Umsetzung mit PHPUnit-Tests für Validierung, Hash-Bildung und Delta-Klassifizierung sowie mit End-to-End-Szenarien und Timeout-Simulationen über alle fünf Container.">
+      <div class="mb-4">
+        <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
+          Qualitätssicherung &amp; Testfälle
+        </h2>
+      </div>
+
+      <div class="stagger stagger-2">
+        <details class="bwi-disclosure">
+          <summary>
+            <div>
+              <div class="text-[11px] font-mono font-bold uppercase text-[#E30613]">PHPUnit &amp; End-to-End-Tests</div>
+              <div class="font-bold text-[#1A1D21] text-base">Testprotokoll TF-01 bis TF-05 einblenden</div>
+            </div>
+            <span class="disclosure-chevron">▸</span>
+          </summary>
+          <div class="disclosure-body pt-3">
+            <div class="overflow-x-auto border border-[#D5D8DE]">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-[#1A1D21] text-white font-mono">
+                    <th class="py-2.5 px-4">Test-ID</th>
+                    <th class="py-2.5 px-4">Prüfszenario</th>
+                    <th class="py-2.5 px-4">Verifiziertes Systemverhalten</th>
+                    <th class="py-2.5 px-4 text-right">Ergebnis</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#D5D8DE] text-[#1A1D21]">
+                  <tr class="hover:bg-[#F3F4F6] transition">
+                    <td class="py-2.5 px-4 font-mono font-bold text-[#E30613]">TF-01</td>
+                    <td class="py-2.5 px-4 font-bold">Neue Krankmeldung in <code class="text-xs">untis-webuntis</code></td>
+                    <td class="py-2.5 px-4 text-[#5A6069]">Klassifizierung als <code class="text-[#1A1D21] font-bold">NEW</code> und Verweis auf Moodle</td>
+                    <td class="py-2.5 px-4 text-right font-mono font-bold text-[#1A1D21]">✓ PASS</td>
+                  </tr>
+                  <tr class="hover:bg-[#F3F4F6] transition">
+                    <td class="py-2.5 px-4 font-mono font-bold text-[#E30613]">TF-02</td>
+                    <td class="py-2.5 px-4 font-bold">Ungültiges Datum (Enddatum &lt; Startdatum)</td>
+                    <td class="py-2.5 px-4 text-[#5A6069]">Laravel-Request-Validation lehnt Payload mit <code class="text-[#E30613] font-bold">HTTP 422</code> ab</td>
+                    <td class="py-2.5 px-4 text-right font-mono font-bold text-[#1A1D21]">✓ PASS</td>
+                  </tr>
+                  <tr class="hover:bg-[#F3F4F6] transition">
+                    <td class="py-2.5 px-4 font-mono font-bold text-[#E30613]">TF-03</td>
+                    <td class="py-2.5 px-4 font-bold">Attest-Nachreichung (Statuswechsel)</td>
+                    <td class="py-2.5 px-4 text-[#5A6069]">Neuer SHA-256-Hash berechnet &amp; in <code class="text-[#1A1D21] font-bold">DELTA_AUDIT</code> gesichert</td>
+                    <td class="py-2.5 px-4 text-right font-mono font-bold text-[#1A1D21]">✓ PASS</td>
+                  </tr>
+                  <tr class="hover:bg-[#F3F4F6] transition">
+                    <td class="py-2.5 px-4 font-mono font-bold text-[#E30613]">TF-04</td>
+                    <td class="py-2.5 px-4 font-bold">API-Timeout bei <code class="text-xs">openuntis-mock</code></td>
+                    <td class="py-2.5 px-4 text-[#5A6069]">3 Retries (Exponential Backoff), Rollback &amp; Eintrag in <code class="text-[#1A1D21] font-bold">SYNC_LOG</code></td>
+                    <td class="py-2.5 px-4 text-right font-mono font-bold text-[#1A1D21]">✓ PASS</td>
+                  </tr>
+                  <tr class="hover:bg-[#F3F4F6] transition">
+                    <td class="py-2.5 px-4 font-mono font-bold text-[#E30613]">TF-05</td>
+                    <td class="py-2.5 px-4 font-bold">REST-Abruf über Swagger UI</td>
+                    <td class="py-2.5 px-4 text-[#5A6069]">Valide JSON-Struktur strikt ohne Klarnamen (nur UUIDs)</td>
+                    <td class="py-2.5 px-4 text-right font-mono font-bold text-[#1A1D21]">✓ PASS</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FOLIE 9: SOLL-IST-VERGLEICH & KOSTEN
+    ====================================================================== -->
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="9"
+      data-notes="Geplant waren 80 Arbeitsstunden, realisiert habe ich 84 Stunden (+4 Stunden außerhalb der Planung). Der Mehraufwand in der Umsetzung (+8 Stunden durch Render-Verlagerung und Entra-ID-Evaluierung) wurde teilweise durch Einsparungen im Entwurf und in der Dokumentation ausgeglichen; übergeben wurde das Ergebnis kostenfrei.">
+      <div class="mb-4">
+        <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
+          Soll-Ist-Vergleich &amp; Kosten
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Ausklappbares Balkendiagramm -->
+        <div class="stagger stagger-2 lg:col-span-7">
+          <details class="bwi-disclosure">
+            <summary>
+              <div>
+                <div class="text-[11px] font-mono font-bold uppercase text-[#5A6069]">Zeitbilanz: 80 Std. Plan vs. 84 Std. Ist</div>
+                <div class="font-bold text-[#1A1D21] text-base">Phasenaufwand &amp; Abweichungen (+4,0 Std. Netto)</div>
+              </div>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-3">
+              <svg viewBox="0 0 600 250" class="w-full h-auto">
+                <text x="10" y="32" fill="#1A1D21" font-size="12" font-weight="700">1. Analyse</text>
+                <rect x="150" y="14" width="90" height="11" fill="#8D949E" class="bar-grow" />
+                <rect x="150" y="28" width="90" height="11" fill="#1A1D21" class="bar-grow" />
+                <text x="250" y="32" fill="#5A6069" font-size="11" font-family="JetBrains Mono">10h / 10h (±0h)</text>
+
+                <text x="10" y="80" fill="#1A1D21" font-size="12" font-weight="700">2. Entwurf</text>
+                <rect x="150" y="62" width="144" height="11" fill="#8D949E" class="bar-grow" />
+                <rect x="150" y="76" width="126" height="11" fill="#1A1D21" class="bar-grow" />
+                <text x="304" y="80" fill="#1A1D21" font-size="11" font-family="JetBrains Mono" font-weight="700">16h → 14h (-2h)</text>
+
+                <text x="10" y="128" fill="#1A1D21" font-size="12" font-weight="700">3. Umsetzung</text>
+                <rect x="150" y="110" width="288" height="11" fill="#8D949E" class="bar-grow" />
+                <rect x="150" y="124" width="360" height="11" fill="#E30613" class="bar-grow" />
+                <text x="518" y="128" fill="#E30613" font-size="11" font-family="JetBrains Mono" font-weight="700">32h→40h (+8h)</text>
+
+                <text x="10" y="176" fill="#1A1D21" font-size="12" font-weight="700">4. QS &amp; Test</text>
+                <rect x="150" y="158" width="90" height="11" fill="#8D949E" class="bar-grow" />
+                <rect x="150" y="172" width="90" height="11" fill="#1A1D21" class="bar-grow" />
+                <text x="250" y="176" fill="#5A6069" font-size="11" font-family="JetBrains Mono">10h / 10h (±0h)</text>
+
+                <text x="10" y="224" fill="#1A1D21" font-size="12" font-weight="700">5. Abschluss</text>
+                <rect x="150" y="206" width="108" height="11" fill="#8D949E" class="bar-grow" />
+                <rect x="150" y="220" width="90" height="11" fill="#1A1D21" class="bar-grow" />
+                <text x="268" y="224" fill="#1A1D21" font-size="11" font-family="JetBrains Mono" font-weight="700">12h → 10h (-2h)</text>
+              </svg>
+            </div>
+          </details>
+        </div>
+
+        <!-- Ausklappbare Kostenübersicht -->
+        <div class="stagger stagger-3 lg:col-span-5">
+          <details class="bwi-disclosure">
+            <summary>
+              <div>
+                <div class="text-[11px] font-mono font-bold uppercase text-[#E30613]">Wirtschaftlichkeit</div>
+                <div class="font-bold text-[#1A1D21] text-base">Projektkosten &amp; BWI-Spendenmodell</div>
+              </div>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-3 space-y-2.5">
+              <div class="p-3 bg-[#F3F4F6] border border-[#D5D8DE]">
+                <div class="text-[11px] font-mono text-[#5A6069]">REINE PROJEKTKOSTEN (IST)</div>
+                <div class="text-xl font-display font-bold text-[#1A1D21]">1.031,04 EUR <span class="text-xs font-normal text-[#5A6069]">(Plan: 982,48 EUR)</span></div>
+              </div>
+              <div class="p-3 bg-[#F3F4F6] border border-[#D5D8DE]">
+                <div class="text-[11px] font-mono text-[#5A6069]">INKL. AUSBILDUNGS-GEMEINKOSTEN</div>
+                <div class="text-xl font-display font-bold text-[#1A1D21]">2.321,28 EUR <span class="text-xs font-normal text-[#5A6069]">(27,50 EUR/h)</span></div>
+              </div>
+              <div class="p-3 bg-[#1A1D21] text-white">
+                <div class="text-[11px] font-mono text-[#E30613] font-bold">ÜBERGABE AN ATIW BERUFSKOLLEG</div>
+                <div class="text-xl font-display font-bold">0,00 EUR (BWI-Spende)</div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FOLIE 10: FAZIT & AUSBLICK
+    ====================================================================== -->
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="10"
+      data-notes="Das Projektziel ist erreicht: Die Abgleich- und Verweislogik steht lauffähig, die Dokumentation inklusive Anwenderhandbuch und Swagger-UI ist erstellt und am 30.11.2026 abgenommen. Für einen echten Produktivbetrieb wären als nächste Schritte eine persistente Datenbank statt des Render Free Tiers, echte WebUntis-Lesedaten sowie optionale Hinweise zu Unterrichtsbeginn sinnvoll.">
+      <div class="mb-4">
+        <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
+          Fazit &amp; Ausblick
+        </h2>
+      </div>
+
+      <!-- Ausklappbare 3-Stufige Roadmap -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+        <details class="stagger stagger-2 bwi-disclosure border-t-4 border-t-[#1A1D21]">
+          <summary>
+            <div>
+              <div class="text-[11px] font-mono font-bold text-[#1A1D21]">STATUS HEUTE</div>
+              <div class="font-bold text-[#1A1D21] text-base">Lauffähiger 5-Container-MVP</div>
+            </div>
+            <span class="disclosure-chevron">▸</span>
+          </summary>
+          <div class="disclosure-body pt-2.5">
+            <p class="text-xs sm:text-sm text-[#5A6069] leading-relaxed">
+              Vollständig dokumentiert (ERM, Swagger UI, Anwenderhandbuch, <code class="text-[#1A1D21] font-semibold">render.yaml</code>) und am 30.11.2026 erfolgreich übergeben.
+            </p>
+          </div>
+        </details>
+
+        <details class="stagger stagger-3 bwi-disclosure border-t-4 border-t-[#E30613]">
+          <summary>
+            <div>
+              <div class="text-[11px] font-mono font-bold text-[#E30613]">AUSBAUSTUFE 01</div>
+              <div class="font-bold text-[#1A1D21] text-base">Persistenz &amp; Live-Read-API</div>
+            </div>
+            <span class="disclosure-chevron">▸</span>
+          </summary>
+          <div class="disclosure-body pt-2.5">
+            <p class="text-xs sm:text-sm text-[#5A6069] leading-relaxed">
+              Ablösung des ephemeren Free Tiers durch Managed PostgreSQL sowie Austausch von <code class="text-[#1A1D21] font-semibold">openuntis-mock</code> gegen die echte WebUntis-API.
+            </p>
+          </div>
+        </details>
+
+        <details class="stagger stagger-4 bwi-disclosure border-t-4 border-t-[#8D949E]">
+          <summary>
+            <div>
+              <div class="text-[11px] font-mono font-bold text-[#5A6069]">AUSBAUSTUFE 02</div>
+              <div class="font-bold text-[#1A1D21] text-base">Proaktive Lehrkräfte-Alerts</div>
+            </div>
+            <span class="disclosure-chevron">▸</span>
+          </summary>
+          <div class="disclosure-body pt-2.5">
+            <p class="text-xs sm:text-sm text-[#5A6069] leading-relaxed">
+              Event-getriggerte Benachrichtigung der Fachlehrkräfte vor 08:00 Uhr bei offenen Deltas sowie SSO-Kopplung an die Schulinfrastruktur.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Abschluss-Banner -->
+      <div class="stagger stagger-5 bwi-card p-5 bg-white border-l-4 border-l-[#E30613] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <div class="text-xs font-mono font-bold text-[#E30613] uppercase">SSD ITM A&amp;E Team 3 • Projektabschluss</div>
+          <div class="text-lg font-bold text-[#1A1D21] mt-0.5">Vielen Dank für eure Aufmerksamkeit — offen für Fragen aus dem Team</div>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-mono text-[#5A6069] bg-[#F3F4F6] px-3 py-2 border border-[#D5D8DE]">
+          <span>Abnahme: 30.11.2026</span>
+          <span>•</span>
+          <span class="font-bold text-[#1A1D21]">BWI GmbH / ATIW</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FOLIE 11: LIVE-DEMO LINKS & ABLAUF
+    ====================================================================== -->
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="11"
+      data-notes="Diese Folie dient als Startpunkt für die Live-Demo. Ich öffne zuerst den Sync-Hub, triggere den Lauf, springe auf Swagger und die beiden Mock-Systeme und komme dann in den Hub zurück. Falls ein Render-Dienst schläft, nutze ich zuerst den Health- oder Root-Call zum Warmstart.">
+      <div class="mb-4">
+        <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
+          Live-Demo Links &amp; Ablauf
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="stagger stagger-2 lg:col-span-7">
+          <details class="bwi-disclosure" open>
+            <summary>
+              <div>
+                <div class="text-[11px] font-mono font-bold uppercase text-[#1A1D21]">Direkte Einstiegspunkte</div>
+                <div class="font-bold text-[#1A1D21] text-base">Lokale Links für den Vorführmodus</div>
+              </div>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-3 space-y-3 text-sm">
+              <a href="http://localhost:8080" target="_blank" rel="noopener" class="block p-3 bg-[#F3F4F6] border border-[#D5D8DE] hover:border-[#1A1D21] transition">
+                <div class="font-mono font-bold text-[#E30613]">01 • Sync-Hub Dashboard</div>
+                <div class="text-[#5A6069]">http://localhost:8080</div>
+              </a>
+              <a href="http://localhost:8080/swagger" target="_blank" rel="noopener" class="block p-3 bg-[#F3F4F6] border border-[#D5D8DE] hover:border-[#1A1D21] transition">
+                <div class="font-mono font-bold text-[#1A1D21]">02 • Swagger API</div>
+                <div class="text-[#5A6069]">http://localhost:8080/swagger</div>
+              </a>
+              <a href="http://localhost:8081" target="_blank" rel="noopener" class="block p-3 bg-[#F3F4F6] border border-[#D5D8DE] hover:border-[#1A1D21] transition">
+                <div class="font-mono font-bold text-[#1A1D21]">03 • WebUntis Mock</div>
+                <div class="text-[#5A6069]">http://localhost:8081</div>
+              </a>
+              <a href="http://localhost:8082" target="_blank" rel="noopener" class="block p-3 bg-[#F3F4F6] border border-[#D5D8DE] hover:border-[#1A1D21] transition">
+                <div class="font-mono font-bold text-[#1A1D21]">04 • Moodle Mock</div>
+                <div class="text-[#5A6069]">http://localhost:8082</div>
+              </a>
+              <a href="http://localhost:8000/health" target="_blank" rel="noopener" class="block p-3 bg-[#F3F4F6] border border-[#D5D8DE] hover:border-[#1A1D21] transition">
+                <div class="font-mono font-bold text-[#1A1D21]">05 • OpenUntis Mock API (Health)</div>
+                <div class="text-[#5A6069]">http://localhost:8000/health</div>
+              </a>
+            </div>
+          </details>
+        </div>
+
+        <div class="stagger stagger-3 lg:col-span-5 space-y-3">
+          <details class="bwi-disclosure border-l-4 border-l-[#E30613]" open>
+            <summary>
+              <span class="font-bold text-[#1A1D21] text-sm">Ablaufskript (ca. 2 Minuten)</span>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-2.5 text-xs sm:text-sm text-[#5A6069] leading-relaxed space-y-2">
+              <p><strong class="text-[#1A1D21]">Schritt 1:</strong> Sync-Hub öffnen und offenen Delta-Zähler zeigen.</p>
+              <p><strong class="text-[#1A1D21]">Schritt 2:</strong> In WebUntis/Moodle einen Status ändern (Nachfragebedarf / mit Attest / ohne Attest).</p>
+              <p><strong class="text-[#1A1D21]">Schritt 3:</strong> Sync auslösen und neuen Delta-Eintrag demonstrieren.</p>
+              <p><strong class="text-[#1A1D21]">Schritt 4:</strong> Über Zielverweis in die Plattform springen, Datensatz angleichen, Re-Sync starten.</p>
+              <p><strong class="text-[#1A1D21]">Schritt 5:</strong> SYNC_LOG und Swagger-Endpunkte als Nachweis zeigen.</p>
+            </div>
+          </details>
+
+          <details class="bwi-disclosure border-l-4 border-l-[#1A1D21]">
+            <summary>
+              <span class="font-bold text-[#1A1D21] text-sm">Fallback bei Render Sleep</span>
+              <span class="disclosure-chevron">▸</span>
+            </summary>
+            <div class="disclosure-body pt-2.5 text-xs sm:text-sm text-[#5A6069] leading-relaxed">
+              Zuerst Health-/Root-URL öffnen, 20-40 Sekunden Warmup abwarten, dann die Demo-Reihenfolge starten. Falls nötig statische Folie 7 als visuelles Fallback verwenden.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- AUSKLAPPBARE SPRECHERNOTIZEN -->
+  <aside id="notes-drawer" class="hidden relative z-30 bg-white border-t-2 border-[#E30613] px-4 sm:px-8 py-3.5 shadow-lg">
+    <div class="max-w-7xl mx-auto flex items-start justify-between gap-4">
+      <div>
+        <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#E30613] mb-1">
+          Sprechernotizen — Folie <span id="notes-slide-num">1</span>
+        </div>
+        <p id="notes-content" class="text-xs sm:text-sm text-[#1A1D21] leading-relaxed max-w-5xl"></p>
+      </div>
+      <button id="close-notes-btn" type="button" class="text-xs font-mono font-bold text-[#5A6069] hover:text-[#1A1D21] px-2 py-1 border border-[#D5D8DE] cursor-pointer">
+        ✕
+      </button>
+    </div>
+  </aside>
+
+  <!-- UNTERE STEUERUNGSLEISTE -->
+  <footer class="relative z-30 bg-white border-t border-[#D5D8DE] px-4 sm:px-8 py-2.5 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 text-xs font-mono text-[#5A6069]">
+      <span>Folie <strong id="current-slide-num" class="text-[#1A1D21]">1</strong> / <span id="total-slides-num">11</span></span>
+      <span class="hidden sm:inline text-[#D5D8DE]">|</span>
+      <span class="hidden sm:inline">Klick auf Box oder <kbd class="px-1.5 py-0.5 bg-[#F3F4F6] border border-[#D5D8DE]">E</kbd> zum Ausklappen</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="prev-btn" type="button"
+        class="px-3.5 py-1.5 rounded-md text-xs font-mono font-bold bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#1A1D21] border border-[#D5D8DE] disabled:opacity-40 transition cursor-pointer">
+        ← Zurück
+      </button>
+      <button id="next-btn" type="button"
+        class="px-4 py-1.5 rounded-md text-xs font-mono font-bold bg-[#E30613] hover:bg-[#B8040F] text-white transition cursor-pointer">
+        Weiter →
+      </button>
+    </div>
+  </footer>
+
+  <!-- INTERAKTIVE LOGIK -->
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const currentNumEl = document.getElementById('current-slide-num');
+      const totalNumEl = document.getElementById('total-slides-num');
+      const progressBar = document.getElementById('progress-bar');
+      const dotsContainer = document.getElementById('slide-dots');
+      const notesDrawer = document.getElementById('notes-drawer');
+      const notesContent = document.getElementById('notes-content');
+      const notesSlideNum = document.getElementById('notes-slide-num');
+      const toggleNotesBtn = document.getElementById('toggle-notes-btn');
+      const closeNotesBtn = document.getElementById('close-notes-btn');
+      const toggleAllBtn = document.getElementById('toggle-all-btn');
+      const fullscreenBtn = document.getElementById('fullscreen-btn');
+
+      totalNumEl.textContent = totalSlides;
+
+      slides.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', `Gehe zu Folie ${idx + 1}`);
+        dot.className = 'w-2 h-2 rounded-full bg-[#8D949E] hover:bg-[#1A1D21] transition-all cursor-pointer';
+        dot.addEventListener('click', () => goToSlide(idx));
+        dotsContainer.appendChild(dot);
+      });
+
+      function animateCounters(container) {
+        container.querySelectorAll('.kpi-counter').forEach((el) => {
+          const target = parseInt(el.getAttribute('data-target'), 10);
+          const suffix = el.getAttribute('data-suffix') || '';
+          if (isNaN(target)) return;
+          const duration = 600;
+          const start = performance.now();
+          function step(now) {
+            const p = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = `${Math.round(target * eased)}${suffix}`;
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        });
+      }
+
+      // KPI-Counter auch beim Aufklappen einer Box starten
+      document.querySelectorAll('details.bwi-disclosure').forEach((det) => {
+        det.addEventListener('toggle', () => {
+          if (det.open) {
+            animateCounters(det);
+          }
+          syncToggleAllLabel();
+        });
+      });
+
+      function syncToggleAllLabel() {
+        const activeSlide = slides[currentIndex];
+        const boxes = Array.from(activeSlide.querySelectorAll('details.bwi-disclosure'));
+        const anyClosed = boxes.some((b) => !b.open);
+        if (toggleAllBtn) {
+          const labelSpan = toggleAllBtn.querySelector('span:nth-child(2)');
+          if (labelSpan) {
+            labelSpan.textContent = anyClosed ? 'Alle öffnen' : 'Alle schließen';
+          }
+        }
+      }
+
+      function toggleAllOnCurrentSlide() {
+        const activeSlide = slides[currentIndex];
+        const boxes = Array.from(activeSlide.querySelectorAll('details.bwi-disclosure'));
+        const shouldOpen = boxes.some((b) => !b.open);
+        boxes.forEach((b) => {
+          b.open = shouldOpen;
+        });
+        syncToggleAllLabel();
+      }
+
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', toggleAllOnCurrentSlide);
+      }
+
+      function updateUI() {
+        slides.forEach((slide, idx) => {
+          slide.classList.remove('active', 'prev');
+          if (idx === currentIndex) {
+            slide.classList.add('active');
+          } else if (idx < currentIndex) {
+            slide.classList.add('prev');
+          }
+        });
+
+        const dots = dotsContainer.querySelectorAll('button');
+        dots.forEach((dot, idx) => {
+          if (idx === currentIndex) {
+            dot.className = 'w-6 h-2 rounded-full bg-[#E30613] transition-all cursor-pointer';
+          } else {
+            dot.className = 'w-2 h-2 rounded-full bg-[#8D949E] hover:bg-[#1A1D21] transition-all cursor-pointer';
+          }
+        });
+
+        currentNumEl.textContent = currentIndex + 1;
+        notesSlideNum.textContent = currentIndex + 1;
+        progressBar.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === totalSlides - 1;
+
+        notesContent.textContent = slides[currentIndex].getAttribute('data-notes') || '';
+        syncToggleAllLabel();
+      }
+
+      document.addEventListener('mousemove', (e) => {
+        const xPct = (e.clientX / window.innerWidth) * 100;
+        const yPct = (e.clientY / window.innerHeight) * 100;
+        const shiftX = ((e.clientX / window.innerWidth) - 0.5) * -14;
+        const shiftY = ((e.clientY / window.innerHeight) - 0.5) * -14;
+        document.body.style.setProperty('--mouse-x', `${xPct.toFixed(1)}%`);
+        document.body.style.setProperty('--mouse-y', `${yPct.toFixed(1)}%`);
+        document.body.style.setProperty('--grid-x', `${shiftX.toFixed(1)}px`);
+        document.body.style.setProperty('--grid-y', `${shiftY.toFixed(1)}px`);
+      }, { passive: true });
+
+      const serviceDetails = {
+        hub: {
+          name: 'untis-sync-hub (Hauptcontainer)',
+          desc: 'Laravel 11 • PHP 8.3 • Steuert DeltaSyncService, Dashboard & Swagger UI'
+        },
+        runner: {
+          name: 'untis-sync-runner (Worker)',
+          desc: 'Docker Cron-Worker • Triggert periodische Read-Only-Abgleiche via CLI/HTTP'
+        },
+        webuntis: {
+          name: 'untis-webuntis (Frontend-Mock)',
+          desc: 'Vue.js 3 & Vite • Nachbau der WebUntis-Maske zur Erfassung von Test-Deltas'
+        },
+        mock: {
+          name: 'openuntis-mock (API-Mock)',
+          desc: 'Simuliert getAbsences() mit synthetischen Spieldaten & Timeout-Fehlersimulation'
+        },
+        moodle: {
+          name: 'untis-moodle (Zielplattform)',
+          desc: 'Isolierte Moodle-Instanz zur Prüfung der Zielverweise und Sitzplan-Abweichungen'
+        }
+      };
+
+      const archNodes = document.querySelectorAll('.arch-node');
+      const inspName = document.getElementById('insp-name');
+      const inspDesc = document.getElementById('insp-desc');
+
+      archNodes.forEach((node) => {
+        const activateService = () => {
+          const key = node.getAttribute('data-service');
+          const info = serviceDetails[key];
+          if (info && inspName && inspDesc) {
+            inspName.textContent = info.name;
+            inspDesc.textContent = info.desc;
+          }
+          document.querySelectorAll('.arch-edge').forEach((edge) => {
+            const matches = key === 'hub' || edge.getAttribute('data-edge') === key;
+            edge.style.opacity = matches ? '1' : '0.25';
+            edge.style.strokeWidth = matches ? '3' : '1.5';
+          });
+        };
+
+        node.addEventListener('mouseenter', activateService);
+        node.addEventListener('click', activateService);
+      });
+
+      const hashSimConfigs = {
+        new: {
+          branch: 'branch-new',
+          sha: '8f4e9c2a71b04e83...d91b',
+          badge: '→ Verweis: MOODLE (NEW)'
+        },
+        updated: {
+          branch: 'branch-updated',
+          sha: '3c71a09f52d88b14...40e2',
+          badge: '→ Verweis: WEBUNTIS (UPDATED)'
+        },
+        synced: {
+          branch: 'branch-synced',
+          sha: '8f4e9c2a71b04e83...d91b',
+          badge: '✓ Keine Aktion (SYNCED)'
+        }
+      };
+
+      const simBtns = document.querySelectorAll('.hash-sim-btn');
+      simBtns.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const mode = btn.getAttribute('data-hash-case');
+          const cfg = hashSimConfigs[mode];
+          if (!cfg) return;
+
+          simBtns.forEach((b) => {
+            b.className = 'hash-sim-btn px-2 py-0.5 text-[11px] font-mono text-[#D5D8DE] hover:text-white rounded cursor-pointer';
+          });
+          btn.className = 'hash-sim-btn px-2 py-0.5 text-[11px] font-mono font-bold bg-[#E30613] text-white rounded cursor-pointer';
+
+          ['branch-new', 'branch-updated', 'branch-synced'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (id === cfg.branch) {
+              el.classList.add('active-branch');
+              el.classList.remove('dimmed-branch');
+            } else {
+              el.classList.remove('active-branch');
+              el.classList.add('dimmed-branch');
+            }
+          });
+
+          const shaEl = document.getElementById('live-sha-preview');
+          const badgeEl = document.getElementById('live-verweis-badge');
+          if (shaEl) shaEl.textContent = cfg.sha;
+          if (badgeEl) badgeEl.textContent = cfg.badge;
+        });
+      });
+
+      function goToSlide(index) {
+        if (index >= 0 && index < totalSlides && index !== currentIndex) {
+          currentIndex = index;
+          updateUI();
+        }
+      }
+
+      prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+      nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(currentIndex - 1);
+        } else if (e.key === 'Home') {
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          goToSlide(totalSlides - 1);
+        } else if (e.key.toLowerCase() === 'n') {
+          notesDrawer.classList.toggle('hidden');
+        } else if (e.key.toLowerCase() === 'e') {
+          toggleAllOnCurrentSlide();
+        } else if (e.key.toLowerCase() === 'f') {
+          toggleFullscreen();
+        }
+      });
+
+      let touchStartX = 0;
+      document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diff) > 50) {
+          if (diff < 0) goToSlide(currentIndex + 1);
+          else goToSlide(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      toggleNotesBtn.addEventListener('click', () => notesDrawer.classList.toggle('hidden'));
+      closeNotesBtn.addEventListener('click', () => notesDrawer.classList.add('hidden'));
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+      fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+      const demoSyncBtn = document.getElementById('demo-sync-btn');
+      if (demoSyncBtn) {
+        demoSyncBtn.addEventListener('click', () => {
+          const openEl = document.getElementById('demo-open-deltas');
+          const syncedEl = document.getElementById('demo-synced-count');
+          const lastSyncEl = document.getElementById('demo-last-sync');
+          demoSyncBtn.textContent = '⏳ Prüfe Deltas...';
+          setTimeout(() => {
+            openEl.textContent = '64';
+            syncedEl.textContent = '41';
+            lastSyncEl.textContent = 'Gerade eben';
+            demoSyncBtn.textContent = '✓ Abgleich aktuell';
+          }, 450);
+        });
+      }
+
+      const btnIst = document.getElementById('btn-state-ist');
+      const btnSoll = document.getElementById('btn-state-soll');
+      const morphTitle = document.getElementById('morph-status-title');
+
+      function setMorphMode(mode) {
+        const n1 = document.getElementById('m-node-1');
+        const n2 = document.getElementById('m-node-2');
+        const n3 = document.getElementById('m-node-3');
+        const n4 = document.getElementById('m-node-4');
+        const r2 = document.getElementById('m-rect-2');
+
+        if (!n1 || !n2) return;
+
+        if (mode === 'ist') {
+          morphTitle.textContent = 'Ist-Zustand: Medienbruch & Doppelpflege';
+          morphTitle.className = 'text-xs font-mono font-bold uppercase text-[#E30613]';
+          btnIst.className = 'px-3 py-1 text-xs font-mono font-bold bg-[#E30613] text-white rounded cursor-pointer transition';
+          btnSoll.className = 'px-3 py-1 text-xs font-mono font-semibold text-[#5A6069] hover:text-[#1A1D21] rounded cursor-pointer transition';
+
+          n1.setAttribute('transform', 'translate(22, 10)');
+          n2.setAttribute('transform', 'translate(8, 92)');
+          n3.setAttribute('transform', 'translate(8, 182)');
+          n4.setAttribute('transform', 'translate(296, 174)');
+
+          r2.setAttribute('fill', '#FEE2E2');
+          r2.setAttribute('stroke', '#E30613');
+          document.getElementById('m-t2-a').setAttribute('fill', '#1A1D21');
+          document.getElementById('m-t2-b').setAttribute('fill', '#E30613');
+
+          document.getElementById('m-t1-a').textContent = '01 E-MAIL';
+          document.getElementById('m-t1-b').textContent = 'Manueller Versand an wechselnde Empfängerlisten';
+          document.getElementById('m-t2-a').textContent = '02 Medienbruch (Kein Abgleich)';
+          document.getElementById('m-t2-b').textContent = 'Sekretariat & Lehrkräfte tippen zweifach ab';
+          document.getElementById('m-t3-a').textContent = '03 WebUntis (Isoliert)';
+          document.getElementById('m-t3-b').textContent = 'Manuelle Nacherfassung';
+          document.getElementById('m-t3-c').textContent = 'Kein Export zu Moodle';
+          document.getElementById('m-t4-a').textContent = '04 Moodle (Inkonsistent)';
+          document.getElementById('m-t4-b').textContent = 'Veralteter Sitzplan-Status';
+          document.getElementById('m-t4-c').textContent = '180 Min./Woche Suchaufwand';
+        } else {
+          morphTitle.textContent = 'Soll-Architektur: Zentrale Middleware';
+          morphTitle.className = 'text-xs font-mono font-bold uppercase text-[#1A1D21]';
+          btnSoll.className = 'px-3 py-1 text-xs font-mono font-bold bg-[#E30613] text-white rounded cursor-pointer transition';
+          btnIst.className = 'px-3 py-1 text-xs font-mono font-semibold text-[#5A6069] hover:text-[#1A1D21] rounded cursor-pointer transition';
+
+          n1.setAttribute('transform', 'translate(15, 12)');
+          n2.setAttribute('transform', 'translate(15, 88)');
+          n3.setAttribute('transform', 'translate(15, 178)');
+          n4.setAttribute('transform', 'translate(289, 178)');
+
+          r2.setAttribute('fill', '#1A1D21');
+          r2.setAttribute('stroke', '#E30613');
+          document.getElementById('m-t2-a').setAttribute('fill', '#FFFFFF');
+          document.getElementById('m-t2-b').setAttribute('fill', '#D5D8DE');
+
+          document.getElementById('m-t1-a').textContent = '01 EINGANG';
+          document.getElementById('m-t1-b').textContent = 'Zentrale Meldung an einen definierten Endpunkt';
+          document.getElementById('m-t2-a').textContent = '02 atiw-sync-hub (PHP 8.3 / Laravel Middleware)';
+          document.getElementById('m-t2-b').textContent = 'Validierung (HTTP 422) • Read-Only WebUntis Sync • SHA-256 Delta-Engine';
+          document.getElementById('m-t3-a').textContent = '03 Zielplattform-Verweis';
+          document.getElementById('m-t3-b').textContent = 'Offene Deltas gezielt markieren';
+          document.getElementById('m-t3-c').textContent = 'Direktlink zu WebUntis / Moodle';
+          document.getElementById('m-t4-a').textContent = '04 Audit & Transparenz';
+          document.getElementById('m-t4-b').textContent = 'Dashboard, Logs & Swagger UI';
+          document.getElementById('m-t4-c').textContent = 'Pseudonymisierte UUID-Datensätze';
+        }
+      }
+
+      if (btnIst && btnSoll) {
+        btnIst.addEventListener('click', () => setMorphMode('ist'));
+        btnSoll.addEventListener('click', () => setMorphMode('soll'));
+      }
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

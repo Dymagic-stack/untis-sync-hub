@@ -89,3 +89,22 @@ Der Service `untis-sync-runner` ruft alle 5 Minuten (`SYNC_INTERVAL_MS=300000`) 
 ## Swagger API-Dokumentation
 
 Swagger-UI ist unter `/swagger` verfügbar und lädt die OpenAPI-Spezifikation aus `/openapi.json`.
+
+## Projektpraesentation
+
+Die Praesentation liegt als statische Datei unter:
+
+- `/atiw_sync_hub_praesentation_v2.html`
+- Kurzlink: `/praesentation`
+
+## Live-Demo Fahrplan (2 Minuten)
+
+1. Sync-Hub oeffnen (`http://localhost:8080`) und offene Deltas zeigen.
+2. In WebUntis oder Moodle einen Datensatzstatus aendern.
+3. Sync im Hub triggern und Delta-Erkennung demonstrieren.
+4. Ueber den Zielverweis in die Plattform springen, Datensatz angleichen, Re-Sync starten.
+5. Abschluss mit Nachweis in `SYNC_LOG` und optional Swagger (`/swagger`).
+
+Fallback fuer Render Free Tier:
+
+- Dienste zuerst per Health-/Root-URL "aufwecken" und 20-40 Sekunden warten.
