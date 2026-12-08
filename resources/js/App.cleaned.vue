@@ -59,6 +59,7 @@ const syncTokenKey = 'syncHubAdminToken'
 const syncLoginForm = ref({ username: '', password: '' })
 const syncLoginError = ref('')
 const syncAuthPending = ref(false)
+const syncRunPending = ref(false)
 const syncAuthenticated = ref(mode.value !== 'sync')
 const selectedSyncRow = ref(null)
 const reminderRecipient = ref('fachkraft@atiw-demo.local')
@@ -302,9 +303,20 @@ async function createLesson(event) {
 }
 
 async function triggerSync() {
-  await fetch(`${api}/sync`, { method: 'POST' })
-  await loadData()
-  notice.value = 'Synchronisation abgeschlossen.'
+  if (syncRunPending.value) {
+    return
+  }
+
+  syncRunPending.value = true
+  try {
+    await fetch(`${api}/sync`, { method: 'POST' })
+    await loadData()
+    notice.value = 'Synchronisation abgeschlossen.'
+  } catch {
+    notice.value = 'Synchronisation konnte nicht gestartet werden.'
+  } finally {
+    syncRunPending.value = false
+  }
 }
 
 async function deleteAbsence(absence) {
@@ -675,6 +687,9 @@ const syncOpenPercent = computed(() => {
   if (!syncTotalCount.value) return 0
   return Math.round((openDeltaCount.value / syncTotalCount.value) * 100)
 })
+const syncKpiRelationshipText = computed(() => {
+  return `${syncedCount.value} von ${syncTotalCount.value || 0} Einträgen sind synchronisiert`
+})
 
 const untisAbsenceTab = ref('Meine Abwesenheiten')
 const untisClassFilter = ref('Alle')
@@ -936,6 +951,10 @@ const syncDashboardClassNames = computed(() => {
   return [...new Set(syncTableRows.value.map(row => row.className).filter(name => name && name !== 'n/a'))]
     .sort((a, b) => a.localeCompare(b, 'de', { numeric: true }))
 })
+
+const syncDashboardHasData = computed(() => {
+  return syncDashboardChartData.value.some(item => item.count > 0)
+})
 </script>
 
 <template>
@@ -1017,7 +1036,9 @@ const syncDashboardClassNames = computed(() => {
             </div>
             <div class="sync-header-actions flex items-center gap-3">
               <div class="badge badge-success sync-header-badge">Verbunden</div>
-              <button @click="triggerSync" class="btn btn-primary sync-header-button">Sync jetzt starten</button>
+              <button @click="triggerSync" :disabled="syncRunPending" class="btn btn-primary sync-header-button" :aria-busy="syncRunPending">
+                {{ syncRunPending ? 'Synchronisiert…' : 'Sync jetzt starten' }}
+              </button>
             </div>
           </header>
 
@@ -1027,16 +1048,18 @@ const syncDashboardClassNames = computed(() => {
                 <p class="kpi-title"><img :src="uiIcons.filter" alt="" class="ui-icon" aria-hidden="true" /> Offene Deltas</p>
                 <p class="kpi-value">{{ openDeltaCount }}</p>
                 <div class="kpi-bar" role="presentation"><span class="kpi-bar-fill warn" :style="{ width: `${syncOpenPercent}%` }"></span></div>
+                <p class="text-xs text-muted mt-2">{{ syncOpenPercent }}% offen ({{ openDeltaCount }} von {{ syncTotalCount }})</p>
               </article>
               <article class="kpi-card sync-hero-card">
                 <p class="kpi-title"><img :src="uiIcons.checkCircle" alt="" class="ui-icon" aria-hidden="true" /> Synchronisiert</p>
                 <p class="kpi-value">{{ syncedCount }}</p>
                 <div class="kpi-bar" role="presentation"><span class="kpi-bar-fill ok" :style="{ width: `${syncCoveragePercent}%` }"></span></div>
+                <p class="text-xs text-muted mt-2">{{ syncKpiRelationshipText }}</p>
               </article>
               <article class="kpi-card sync-hero-card">
                 <p class="kpi-title"><img :src="uiIcons.refresh" alt="" class="ui-icon" aria-hidden="true" /> Letzter Abgleich</p>
                 <p class="kpi-value kpi-value-sm">{{ lastSyncLabel }}</p>
-                <p class="text-xs text-muted mt-2">Abdeckungsgrad: {{ syncCoveragePercent }}%</p>
+                <p class="text-xs text-muted mt-2">Abdeckungsgrad: {{ syncCoveragePercent }}% | Offen: {{ syncOpenPercent }}%</p>
               </article>
             </section>
 
@@ -1101,6 +1124,7 @@ const syncDashboardClassNames = computed(() => {
                 </select>
               </div>
               <div class="sync-chart-bars">
+                <p v-if="!syncDashboardHasData" class="sync-chart-empty">Für den gewählten Klassenfilter sind aktuell keine Abweichungen vorhanden.</p>
                 <div v-for="item in syncDashboardChartData" :key="item.key" class="sync-chart-row">
                   <span class="sync-chart-label">{{ item.label }}</span>
                   <div class="sync-chart-track" role="img" :aria-label="`${item.label}: ${item.count}`">

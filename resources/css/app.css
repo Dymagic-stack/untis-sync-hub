@@ -337,8 +337,9 @@
     }
     .sync-brand-title-wrap { line-height: 1.15; }
     .sync-brand-kicker {
-        color: #d5ebff;
+        color: #e8f4ff;
         font-size: 0.66rem;
+        font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.09em;
     }
@@ -354,9 +355,9 @@
         border-radius: 0;
         background: transparent;
         padding: 0.55rem 0.75rem;
-        color: #edf5ff;
+        color: #f4f9ff;
         font-size: 0.9rem;
-        font-weight: 600;
+        font-weight: 650;
         text-align: left;
         transition: all 0.2s ease;
     }
@@ -369,12 +370,12 @@
     }
     .sync-nav-item:not(.justify-center) { gap: 0.5rem; }
     .sync-nav-item:hover {
-        background: rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.19);
         color: #ffffff;
     }
     .sync-nav-item.active {
         border-left-color: #ffffff;
-        background: rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.29);
         color: #ffffff;
         font-weight: 700;
     }
@@ -395,7 +396,7 @@
         backdrop-filter: blur(3px);
         padding: 0 2rem;
     }
-    .sync-page-content { max-width: 76rem; margin: 0 auto; padding-top: 1.6rem; padding-bottom: 2rem; }
+    .sync-page-content { max-width: 84rem; margin: 0 auto; padding-top: 1.6rem; padding-bottom: 2rem; }
     .sync-panel,
     .sync-page-content .card,
     .sync-page-content .kpi-card {
@@ -458,6 +459,25 @@
         font-size: 1.9rem;
         letter-spacing: -0.02em;
         color: #17314b;
+    }
+    .sync-header-actions { gap: 0.6rem; }
+    .sync-header-badge {
+        border-color: #8ab59d;
+        background: #eaf5ee;
+        color: #1f5a3f;
+    }
+    .sync-header-button {
+        min-width: 10.25rem;
+        color: #ffffff !important;
+        font-weight: 700;
+    }
+    .sync-header-button:disabled {
+        background: #8bb9df;
+        border-color: #7aa9cf;
+        color: #ffffff;
+        opacity: 1;
+        cursor: wait;
+        box-shadow: none;
     }
     .sync-hero-grid {
         display: grid;
@@ -771,6 +791,14 @@
     .sync-chart-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .sync-chart-filter { min-width: 12rem; width: auto; }
     .sync-chart-bars { display: grid; gap: 0.85rem; padding: 1.1rem 1.25rem 1.25rem; }
+    .sync-chart-empty {
+        border: 1px dashed #c3d3e2;
+        border-radius: 10px;
+        background: #f8fbff;
+        padding: 0.75rem 0.9rem;
+        font-size: 0.82rem;
+        color: #4e657d;
+    }
     .sync-chart-row { display: grid; grid-template-columns: 11rem 1fr 2.5rem; align-items: center; gap: 0.75rem; }
     .sync-chart-label { font-size: 0.82rem; color: var(--text); }
     .sync-chart-track { height: 1.35rem; background: #edf1f5; border: 1px solid #d8dee5; overflow: hidden; }
