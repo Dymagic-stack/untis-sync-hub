@@ -4,6 +4,7 @@
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+@source '../**/*.vue';
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
@@ -49,7 +50,26 @@
     .field { width: 100%; min-height: 2.25rem; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); padding: 0.45rem 0.65rem; color: var(--text); font-size: 0.875rem; }
     .field:focus { border-color: var(--accent); outline: 1px solid var(--accent); }
 
+    .list-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .list-search { min-width: 16rem; flex: 1 1 16rem; }
+
+    .simple-login-logo {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--accent);
+        border-radius: 9999px;
+        padding: 0.35rem 0.95rem;
+        color: var(--accent);
+        background: var(--accent-soft);
+        font-size: 0.875rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+    }
+
     .table-shell { overflow-x: auto; }
+    .list-scroll { max-height: 30rem; overflow: auto; }
     .data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
     .data-table thead { border-bottom: 1px solid var(--border); background: #f8f9fa; }
     .data-table th { padding: 0.65rem 0.75rem; text-align: left; font-size: 0.75rem; font-weight: 700; }

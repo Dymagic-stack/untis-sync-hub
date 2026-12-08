@@ -32,6 +32,8 @@ const notice = ref('')
 const mobileMenuOpen = ref(false)
 const syncDrawerCollapsed = ref(false)
 const syncSection = ref('dashboard')
+const syncRowSearch = ref('')
+const syncListOpen = ref(true)
 const syncTokenKey = 'syncHubAdminToken'
 const syncLoginForm = ref({ username: '', password: '' })
 const syncLoginError = ref('')
@@ -558,6 +560,24 @@ const visibleSyncRows = computed(() => {
   return []
 })
 
+const filteredSyncRows = computed(() => {
+  const needle = syncRowSearch.value.trim().toLowerCase()
+  if (!needle) return visibleSyncRows.value
+
+  return visibleSyncRows.value.filter(row => {
+    return [
+      row.pseudo,
+      row.className,
+      row.period,
+      row.status,
+      row.targetText,
+      row.studentName,
+      statusLabel(row.webuntisStatus),
+      statusLabel(row.moodleStatus),
+    ].some(value => String(value || '').toLowerCase().includes(needle))
+  })
+})
+
 const openDeltaCount = computed(() => {
   return (comparison.value.only_in_webuntis?.length || 0)
     + (comparison.value.only_in_moodle?.length || 0)
@@ -571,6 +591,9 @@ const untisAbsenceTab = ref('Meine Abwesenheiten')
 const untisClassFilter = ref('Alle')
 const untisStatusFilter = ref('Alle')
 const untisAbsenceSearch = ref('')
+const webuntisAbsenceListOpen = ref(true)
+const moodleAbsenceSearch = ref('')
+const moodleAbsenceListOpen = ref(true)
 
 const untisAbsences = computed(() => {
   const search = untisAbsenceSearch.value.toLowerCase()
@@ -579,6 +602,22 @@ const untisAbsences = computed(() => {
     const matchesStatus = untisStatusFilter.value === 'Alle' || absence.status === untisStatusFilter.value
     const matchesSearch = !search || `${absence.studentName} ${absence.reason} ${absence.className}`.toLowerCase().includes(search)
     return matchesClass && matchesStatus && matchesSearch
+  })
+})
+
+const filteredMoodleAbsences = computed(() => {
+  const needle = moodleAbsenceSearch.value.trim().toLowerCase()
+  return moodleAbsences.value.filter(item => {
+    if (item.class_name !== seatingClass.value) return false
+    if (!needle) return true
+
+    return [
+      item.student_name,
+      item.reason,
+      item.date,
+      statusLabel(item.status),
+      item.status,
+    ].some(value => String(value || '').toLowerCase().includes(needle))
   })
 })
 
@@ -798,12 +837,6 @@ function closeSyncDetails() {
             <button @click="navigateToSwagger" :class="['sidebar-link', syncDrawerCollapsed ? 'justify-center px-0' : '']">
               <span v-if="!syncDrawerCollapsed">Swagger API</span>
             </button>
-            <button @click="navigateTo('webuntis')" :class="['sidebar-link', syncDrawerCollapsed ? 'justify-center px-0' : '']">
-              <span v-if="!syncDrawerCollapsed">WebUntis</span>
-            </button>
-            <button @click="navigateTo('moodle')" :class="['sidebar-link', syncDrawerCollapsed ? 'justify-center px-0' : '']">
-              <span v-if="!syncDrawerCollapsed">Moodle</span>
-            </button>
             <button @click="logoutSyncHub" :class="['sidebar-link mt-4', syncDrawerCollapsed ? 'justify-center px-0' : '']">
               <span v-if="!syncDrawerCollapsed">Abmelden</span>
             </button>
@@ -829,19 +862,29 @@ function closeSyncDetails() {
             </section>
 
             <section v-if="syncSection === 'dashboard' || syncSection === 'deltas'" class="card mt-6">
-              <div class="card-header"><h2>Erkannte Abweichungen</h2></div>
-              <div class="table-shell">
+              <div class="card-header flex flex-wrap items-center justify-between gap-3">
+                <h2>Erkannte Abweichungen</h2>
+                <div class="list-toolbar">
+                  <input v-model="syncRowSearch" class="field list-search" placeholder="Nach Pseudonym, Klasse, Status suchen" />
+                  <button @click="syncListOpen = !syncListOpen" class="btn btn-secondary">
+                    {{ syncListOpen ? 'Liste einklappen' : 'Liste ausklappen' }}
+                  </button>
+                </div>
+              </div>
+              <div v-if="syncListOpen" class="table-shell list-scroll">
                 <table class="data-table">
                   <thead><tr><th>Pseudonym-ID</th><th>Klasse</th><th>Zeitraum</th><th>Sync-Status</th><th>Zielplattform</th></tr></thead>
                   <tbody>
-                    <tr v-for="row in visibleSyncRows" :key="row.id" @click="openSyncDetails(row)" class="cursor-pointer">
+                    <tr v-for="row in filteredSyncRows" :key="row.id" @click="openSyncDetails(row)" class="cursor-pointer">
                       <td>{{ row.pseudo }}</td><td>{{ row.className }}</td><td>{{ row.period }}</td>
                       <td><span :class="['badge', row.status === 'Statusabweichung' ? 'badge-warning' : 'badge-accent']">{{ row.status }}</span></td>
                       <td><button @click.stop="navigateTo(row.targetMode)" class="btn btn-secondary">{{ row.targetText }}</button></td>
                     </tr>
+                    <tr v-if="!filteredSyncRows.length"><td colspan="5" class="py-8 text-center text-sm text-muted">Keine passenden Deltas gefunden.</td></tr>
                   </tbody>
                 </table>
               </div>
+              <p v-else class="p-4 text-sm text-muted">Liste eingeklappt.</p>
             </section>
 
             <section v-if="syncSection === 'logs'" class="mt-6 grid gap-6">
@@ -903,8 +946,30 @@ function closeSyncDetails() {
           </section>
 
           <aside class="border border-[var(--border)] bg-white p-4">
-            <div class="mb-4 flex items-center justify-between"><h2>Fehlzeiten</h2><button v-if="isTeacherRole" @click="openMoodleAbsenceModal()" class="btn btn-primary">Eintragen</button></div>
-            <div class="space-y-2"><div v-for="absence in moodleAbsences.filter(item => item.class_name === seatingClass)" :key="absence.id" class="border-b border-[var(--border)] py-3"><div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold">{{ absence.student_name }}</p><p class="mt-1 text-xs text-muted">{{ absence.date }} · {{ absence.reason }}</p><span :class="['badge mt-2', statusBadgeClass(absence.status)]">{{ statusLabel(absence.status) }}</span></div><div v-if="isTeacherRole" class="flex gap-1"><button @click="openMoodleAbsenceModal(absence)" class="btn btn-secondary">Bearbeiten</button><button @click="deleteMoodleAbsence(absence)" class="btn btn-danger">Löschen</button></div></div></div><p v-if="!moodleAbsences.some(item => item.class_name === seatingClass)" class="text-sm text-muted">Keine Fehlzeiten.</p></div>
+            <div class="mb-3 flex items-center justify-between"><h2>Fehlzeiten</h2><button v-if="isTeacherRole" @click="openMoodleAbsenceModal()" class="btn btn-primary">Eintragen</button></div>
+            <div class="mb-3 list-toolbar">
+              <input v-model="moodleAbsenceSearch" class="field list-search" placeholder="Fehlzeiten suchen" />
+              <button @click="moodleAbsenceListOpen = !moodleAbsenceListOpen" class="btn btn-secondary">
+                {{ moodleAbsenceListOpen ? 'Einklappen' : 'Ausklappen' }}
+              </button>
+            </div>
+            <div v-if="moodleAbsenceListOpen" class="space-y-2 list-scroll">
+              <div v-for="absence in filteredMoodleAbsences" :key="absence.id" class="border-b border-[var(--border)] py-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <p class="text-sm font-semibold">{{ absence.student_name }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ absence.date }} · {{ absence.reason }}</p>
+                    <span :class="['badge mt-2', statusBadgeClass(absence.status)]">{{ statusLabel(absence.status) }}</span>
+                  </div>
+                  <div v-if="isTeacherRole" class="flex gap-1">
+                    <button @click="openMoodleAbsenceModal(absence)" class="btn btn-secondary">Bearbeiten</button>
+                    <button @click="deleteMoodleAbsence(absence)" class="btn btn-danger">Löschen</button>
+                  </div>
+                </div>
+              </div>
+              <p v-if="!filteredMoodleAbsences.length" class="text-sm text-muted">Keine passenden Fehlzeiten.</p>
+            </div>
+            <p v-else class="text-sm text-muted">Liste eingeklappt.</p>
           </aside>
         </div>
       </div>
@@ -927,7 +992,7 @@ function closeSyncDetails() {
 
             <section class="flex min-h-[620px] items-center justify-center border-l border-[var(--border)] px-8 py-12">
               <form @submit.prevent="login" class="w-full max-w-[300px]">
-                <div class="mb-10 text-right"><p class="text-2xl font-bold leading-none text-[var(--accent)]">ATIW</p><p class="text-sm font-bold text-[var(--accent)]">Berufskolleg</p></div>
+                <div class="mb-8 flex justify-center"><div class="simple-login-logo" aria-label="ATIW Logo">ATIW</div></div>
                 <h1 class="mb-5 text-center text-xl font-normal text-muted">Login</h1>
 
                 <button type="button" class="mb-8 flex w-full items-center justify-center gap-3 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm text-[var(--text)]"><span class="inline-flex h-5 w-5 items-center justify-center bg-[#f35325] text-xs font-bold text-white">O</span>Office 365 Anmeldung</button>
@@ -958,7 +1023,29 @@ function closeSyncDetails() {
         <div class="flex min-h-[calc(100vh-56px)]"><aside class="w-52 shrink-0 border-r border-[var(--border)] p-3"><button v-for="menu in webuntisMenus" :key="menu" @click="activeMenu = menu" :class="['mb-1 w-full border-b border-[var(--border)] px-2 py-2 text-left text-sm', activeMenu === menu ? 'font-bold text-[var(--accent)]' : 'text-muted']">{{ menu }}</button></aside>
           <main class="flex-1 p-5"><div class="mb-5 flex items-center justify-between"><h1>{{ activeMenu }}</h1><div class="flex gap-2"><button v-if="activeMenu === 'Fehlzeiten' && role === 'teacher'" @click="selectedUntisAbsence = null; absenceOpen = true" class="btn btn-primary">Fehlzeit</button><button v-if="activeMenu === 'Stundenplan' && role === 'teacher'" @click="lessonOpen = true" class="btn btn-primary">Stunde</button></div></div>
             <div v-if="activeMenu === 'Stundenplan'" class="overflow-auto border border-[var(--border)] p-4"><div class="grid grid-cols-[60px_repeat(5,minmax(130px,1fr))] gap-1"><div></div><div v-for="day in days" :key="day" class="p-2 text-center text-xs text-muted">{{ day }}</div><template v-for="time in ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00']" :key="time"><div class="pt-7 pr-2 text-right text-xs text-muted">{{ time }}</div><div v-for="dayIndex in 5" :key="dayIndex" class="min-h-20 border border-[var(--border)] p-1"><div v-if="lessonForDay(dayIndex - 1)" class="h-full border-l-2 border-[var(--accent)] p-2 text-xs"><p class="font-semibold">{{ lessonForDay(dayIndex - 1).subject?.name }}</p><p class="text-muted">{{ lessonForDay(dayIndex - 1).room?.name }}</p></div></div></template></div></div>
-            <div v-if="activeMenu === 'Fehlzeiten'" class="border border-[var(--border)]"><div class="table-shell p-4"><table class="data-table"><thead><tr><th>Datum</th><th>Abwesenheitsgrund</th><th>Status</th><th v-if="role === 'teacher'">Aktion</th></tr></thead><tbody><tr v-for="absence in untisAbsences" :key="absence.id"><td>{{ absence.date }}</td><td><p class="font-semibold">{{ absence.reason }}</p><p class="text-xs text-muted">{{ absence.studentName }} · {{ absence.className }}</p></td><td><span :class="['badge', statusBadgeClass(absence.status)]">{{ statusLabel(absence.status) }}</span></td><td v-if="role === 'teacher'"><div class="flex gap-1"><button @click="selectedUntisAbsence = absence; absenceOpen = true" class="btn btn-secondary">Bearbeiten</button><button @click="deleteAbsence(absence)" class="btn btn-danger">Löschen</button></div></td></tr></tbody></table><p v-if="!untisAbsences.length" class="py-10 text-center text-sm text-muted">Keine Abwesenheiten.</p></div></div>
+            <div v-if="activeMenu === 'Fehlzeiten'" class="border border-[var(--border)] p-4">
+              <div class="mb-3 list-toolbar">
+                <input v-model="untisAbsenceSearch" class="field list-search" placeholder="Fehlzeiten suchen" />
+                <button @click="webuntisAbsenceListOpen = !webuntisAbsenceListOpen" class="btn btn-secondary btn-xs">
+                  {{ webuntisAbsenceListOpen ? 'Liste einklappen' : 'Liste ausklappen' }}
+                </button>
+              </div>
+              <div v-if="webuntisAbsenceListOpen" class="table-shell list-scroll">
+                <table class="data-table">
+                  <thead><tr><th>Datum</th><th>Abwesenheitsgrund</th><th>Status</th><th v-if="role === 'teacher'">Aktion</th></tr></thead>
+                  <tbody>
+                    <tr v-for="absence in untisAbsences" :key="absence.id">
+                      <td>{{ absence.date }}</td>
+                      <td><p class="font-semibold">{{ absence.reason }}</p><p class="text-xs text-muted">{{ absence.studentName }} · {{ absence.className }}</p></td>
+                      <td><span :class="['badge', statusBadgeClass(absence.status)]">{{ statusLabel(absence.status) }}</span></td>
+                      <td v-if="role === 'teacher'"><div class="flex gap-1"><button @click="selectedUntisAbsence = absence; absenceOpen = true" class="btn btn-secondary">Bearbeiten</button><button @click="deleteAbsence(absence)" class="btn btn-danger">Löschen</button></div></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p v-if="!untisAbsences.length" class="py-10 text-center text-sm text-muted">Keine Abwesenheiten.</p>
+              </div>
+              <p v-else class="text-sm text-muted">Liste eingeklappt.</p>
+            </div>
             <div v-if="activeMenu === 'Klassen'" class="grid gap-3 md:grid-cols-3"><div v-for="schoolClass in classes" :key="schoolClass.id" class="border border-[var(--border)] p-4"><p class="font-semibold">{{ schoolClass.name }}</p><p class="text-xs text-muted">{{ schoolClass.track }}</p></div></div>
             <div v-if="activeMenu === 'Schüler'" class="border border-[var(--border)] p-4"><input v-model="studentFilter" class="field mb-4" placeholder="Schüler suchen"/><table class="data-table"><thead><tr><th>Schüler</th><th>Klasse</th><th>Richtung</th></tr></thead><tbody><tr v-for="student in visibleStudents" :key="student.id"><td class="font-semibold">{{ student.name }}</td><td>{{ student.className }}</td><td>{{ student.trackCode }}</td></tr></tbody></table></div>
             <div v-if="activeMenu === 'Unterricht'" class="grid gap-3 md:grid-cols-3"><div v-for="subject in subjects" :key="subject.id" class="border border-[var(--border)] p-4"><p class="font-semibold">{{ subject.name }}</p><p class="text-xs text-muted">{{ subject.shortName }}</p></div></div>
