@@ -7,7 +7,7 @@
     <script>
         window.ATIW_CONFIG = {
             frontendMode: @json(env('APP_FRONTEND_MODE', 'webuntis')),
-            appLogoUrl: @json(env('APP_LOGO_URL', '/sync-logo.png')),
+            appLogoUrl: @json(env('APP_LOGO_URL', '/logos/ATIW-Logo_100px.png')),
             apiBaseUrl: @json(rtrim(url('/'), '/') . '/api/sync-hub')
         };
     </script>
