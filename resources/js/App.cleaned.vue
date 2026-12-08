@@ -6,6 +6,7 @@ const validModes = ['sync', 'moodle', 'webuntis']
 const initialMode = validModes.includes(runtimeConfig.frontendMode) ? runtimeConfig.frontendMode : 'webuntis'
 
 const appLogoUrl = runtimeConfig.appLogoUrl || ''
+const syncCompactLogoUrl = '/logos/ash-mark.svg'
 const uiIcons = {
   home: '/icons/home_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
   sync: '/icons/sync_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
@@ -963,7 +964,8 @@ const syncDashboardClassNames = computed(() => {
       <div v-else-if="canAccessSyncHub" class="sync-layout">
         <aside :class="['sync-sidebar sync-sidebar-modern px-3 py-5 transition-all duration-150', syncDrawerCollapsed ? 'md:w-20' : 'md:w-72', 'w-full md:shrink-0']">
           <div :class="['sync-sidebar-brand mb-6', syncDrawerCollapsed ? 'is-collapsed' : '']">
-            <img v-if="appLogoUrl" :src="appLogoUrl" alt="ATIW Logo" class="sync-brand-logo" />
+            <img v-if="syncDrawerCollapsed" :src="syncCompactLogoUrl" alt="ASH Logo" class="sync-brand-logo sync-brand-logo-compact" />
+            <img v-else-if="appLogoUrl" :src="appLogoUrl" alt="ATIW Logo" class="sync-brand-logo" />
             <div v-else class="sync-brand-fallback">ATIW</div>
             <div v-if="!syncDrawerCollapsed" class="sync-brand-title-wrap">
               <p class="sync-brand-kicker">ATIW Plattform</p>
