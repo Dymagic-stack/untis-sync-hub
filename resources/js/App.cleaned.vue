@@ -6,6 +6,24 @@ const validModes = ['sync', 'moodle', 'webuntis']
 const initialMode = validModes.includes(runtimeConfig.frontendMode) ? runtimeConfig.frontendMode : 'webuntis'
 
 const appLogoUrl = runtimeConfig.appLogoUrl || ''
+const uiIcons = {
+  home: '/icons/home_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  sync: '/icons/sync_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  refresh: '/icons/refresh_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  checkCircle: '/icons/check_circle_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  settings: '/icons/settings_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  logout: '/icons/logout_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  menu: '/icons/menu_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  menuOpen: '/icons/menu_open_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  search: '/icons/search_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  filter: '/icons/filter_alt_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  arrowUp: '/icons/arrow_back_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  arrowDown: '/icons/arrow_drop_down_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  chevronRight: '/icons/chevron_right_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  close: '/icons/close_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  delete: '/icons/delete_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  more: '/icons/more_vert_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+}
 
 const mode = ref(initialMode)
 const isAuthenticated = ref(false)
@@ -89,9 +107,9 @@ function statusBadgeClass(statusValue) {
 }
 
 const syncNavItems = [
-  { key: 'dashboard', label: 'Dashboard', icon: '⌂' },
-  { key: 'deltas', label: 'Deltas', icon: '⇄' },
-  { key: 'logs', label: 'Sync-Logs', icon: '◷' },
+  { key: 'dashboard', label: 'Dashboard', icon: uiIcons.home },
+  { key: 'deltas', label: 'Deltas', icon: uiIcons.sync },
+  { key: 'logs', label: 'Sync-Logs', icon: uiIcons.refresh },
 ]
 
 const isTeacherRole = computed(() => role.value === 'teacher')
@@ -854,7 +872,7 @@ function closeSyncDetails() {
             class="btn btn-secondary absolute -right-3 top-6 hidden h-7 w-7 min-h-0 rounded-full p-0 md:flex"
             :aria-label="syncDrawerCollapsed ? 'Menü aufklappen' : 'Menü einklappen'"
           >
-            {{ syncDrawerCollapsed ? '>' : '<' }}
+            <img :src="syncDrawerCollapsed ? uiIcons.menu : uiIcons.menuOpen" alt="" class="ui-icon" aria-hidden="true" />
           </button>
 
           <div :class="['mb-8 flex items-center', syncDrawerCollapsed ? 'justify-center' : 'gap-2 px-1']">
@@ -872,7 +890,7 @@ function closeSyncDetails() {
               :title="syncDrawerCollapsed ? item.label : ''"
               :aria-label="item.label"
             >
-              <span class="sidebar-link-icon" aria-hidden="true">{{ item.icon }}</span>
+              <span class="sidebar-link-icon" aria-hidden="true"><img :src="item.icon" alt="" class="ui-icon" /></span>
               <span v-if="!syncDrawerCollapsed">{{ item.label }}</span>
             </button>
 
@@ -882,7 +900,7 @@ function closeSyncDetails() {
               :title="syncDrawerCollapsed ? 'Swagger API' : ''"
               aria-label="Swagger API"
             >
-              <span class="sidebar-link-icon" aria-hidden="true">⌘</span>
+              <span class="sidebar-link-icon" aria-hidden="true"><img :src="uiIcons.settings" alt="" class="ui-icon" /></span>
               <span v-if="!syncDrawerCollapsed">Swagger API</span>
             </button>
             <button
@@ -891,7 +909,7 @@ function closeSyncDetails() {
               :title="syncDrawerCollapsed ? 'Abmelden' : ''"
               aria-label="Abmelden"
             >
-              <span class="sidebar-link-icon" aria-hidden="true">⎋</span>
+              <span class="sidebar-link-icon" aria-hidden="true"><img :src="uiIcons.logout" alt="" class="ui-icon" /></span>
               <span v-if="!syncDrawerCollapsed">Abmelden</span>
             </button>
           </div>
@@ -911,17 +929,17 @@ function closeSyncDetails() {
 
             <section v-if="syncSection === 'dashboard'" class="mb-6 kpi-grid">
               <article class="kpi-card">
-                <p class="kpi-title"><span aria-hidden="true">⚠</span> Offene Deltas</p>
+                <p class="kpi-title"><img :src="uiIcons.filter" alt="" class="ui-icon" aria-hidden="true" /> Offene Deltas</p>
                 <p class="kpi-value">{{ openDeltaCount }}</p>
                 <div class="kpi-bar" role="presentation"><span class="kpi-bar-fill warn" :style="{ width: `${syncOpenPercent}%` }"></span></div>
               </article>
               <article class="kpi-card">
-                <p class="kpi-title"><span aria-hidden="true">✓</span> Synchronisiert</p>
+                <p class="kpi-title"><img :src="uiIcons.checkCircle" alt="" class="ui-icon" aria-hidden="true" /> Synchronisiert</p>
                 <p class="kpi-value">{{ syncedCount }}</p>
                 <div class="kpi-bar" role="presentation"><span class="kpi-bar-fill ok" :style="{ width: `${syncCoveragePercent}%` }"></span></div>
               </article>
               <article class="kpi-card">
-                <p class="kpi-title"><span aria-hidden="true">◷</span> Letzter Abgleich</p>
+                <p class="kpi-title"><img :src="uiIcons.refresh" alt="" class="ui-icon" aria-hidden="true" /> Letzter Abgleich</p>
                 <p class="kpi-value kpi-value-sm">{{ lastSyncLabel }}</p>
                 <p class="text-xs text-muted mt-2">Abdeckungsgrad: {{ syncCoveragePercent }}%</p>
               </article>
@@ -931,7 +949,7 @@ function closeSyncDetails() {
               <div class="card-header flex flex-wrap items-center justify-between gap-3">
                 <h2>Erkannte Abweichungen</h2>
                 <div class="list-toolbar">
-                  <input v-model="syncRowSearch" class="field list-search" placeholder="Nach Pseudonym, Klasse, Status suchen" />
+                  <div class="field-icon-wrap list-search"><img :src="uiIcons.search" alt="" class="ui-icon text-muted" aria-hidden="true" /><input v-model="syncRowSearch" class="field field-icon" placeholder="Nach Pseudonym, Klasse, Status suchen" /></div>
                   <select v-model="syncSortKey" class="field sort-select" aria-label="Sortierfeld">
                     <option value="className">Klasse</option>
                     <option value="period">Zeitraum</option>
@@ -944,7 +962,7 @@ function closeSyncDetails() {
                     class="btn btn-secondary btn-icon"
                     :title="syncSortDirection === 'asc' ? 'Aufsteigend sortiert' : 'Absteigend sortiert'"
                     :aria-label="syncSortDirection === 'asc' ? 'Aufsteigend sortiert' : 'Absteigend sortiert'"
-                  >{{ syncSortDirection === 'asc' ? '↑' : '↓' }}</button>
+                  ><img :src="syncSortDirection === 'asc' ? uiIcons.arrowUp : uiIcons.arrowDown" alt="" class="ui-icon" aria-hidden="true" /></button>
                   <button @click="syncListOpen = !syncListOpen" class="btn btn-secondary">
                     {{ syncListOpen ? 'Liste einklappen' : 'Liste ausklappen' }}
                   </button>
@@ -1036,13 +1054,13 @@ function closeSyncDetails() {
               >+</button>
             </div>
             <div class="mb-3 list-toolbar">
-              <input v-model="moodleAbsenceSearch" class="field list-search" placeholder="Fehlzeiten suchen" />
+              <div class="field-icon-wrap list-search"><img :src="uiIcons.search" alt="" class="ui-icon text-muted" aria-hidden="true" /><input v-model="moodleAbsenceSearch" class="field field-icon" placeholder="Fehlzeiten suchen" /></div>
               <button
                 @click="moodleAbsenceListOpen = !moodleAbsenceListOpen"
                 class="btn btn-secondary btn-icon"
                 :title="moodleAbsenceListOpen ? 'Liste einklappen' : 'Liste ausklappen'"
                 :aria-label="moodleAbsenceListOpen ? 'Liste einklappen' : 'Liste ausklappen'"
-              >{{ moodleAbsenceListOpen ? '▾' : '▸' }}</button>
+              ><img :src="moodleAbsenceListOpen ? uiIcons.arrowDown : uiIcons.chevronRight" alt="" class="ui-icon" aria-hidden="true" /></button>
             </div>
             <div v-if="moodleAbsenceListOpen" class="list-scroll">
               <div v-for="absence in filteredMoodleAbsences" :key="absence.id" class="moodle-absence-item">
@@ -1056,7 +1074,7 @@ function closeSyncDetails() {
                     <p class="text-sm font-semibold">{{ absence.student_name }}</p>
                     <p class="mt-1 text-xs text-muted">{{ absence.class_name }}</p>
                   </div>
-                  <span class="text-muted">{{ expandedMoodleAbsenceId === absence.id ? '▴' : '▾' }}</span>
+                  <span class="text-muted"><img :src="expandedMoodleAbsenceId === absence.id ? uiIcons.arrowDown : uiIcons.chevronRight" alt="" class="ui-icon" aria-hidden="true" /></span>
                 </button>
 
                 <div v-if="expandedMoodleAbsenceId === absence.id" class="moodle-absence-details">
@@ -1069,19 +1087,19 @@ function closeSyncDetails() {
                       class="btn btn-secondary btn-icon"
                       title="Bearbeiten"
                       aria-label="Bearbeiten"
-                    >✎</button>
+                    ><img :src="uiIcons.settings" alt="" class="ui-icon" aria-hidden="true" /></button>
                     <button
                       @click="deleteMoodleAbsence(absence)"
                       class="btn btn-danger btn-icon"
                       title="Löschen"
                       aria-label="Löschen"
-                    >✕</button>
+                    ><img :src="uiIcons.delete" alt="" class="ui-icon" aria-hidden="true" /></button>
                     <button
                       @click="closeMoodleAbsenceDetails"
                       class="btn btn-secondary btn-icon"
                       title="Schließen"
                       aria-label="Schließen"
-                    >−</button>
+                    ><img :src="uiIcons.close" alt="" class="ui-icon" aria-hidden="true" /></button>
                   </div>
                 </div>
               </div>
@@ -1143,7 +1161,7 @@ function closeSyncDetails() {
             <div v-if="activeMenu === 'Stundenplan'" class="overflow-auto border border-[var(--border)] p-4"><div class="grid grid-cols-[60px_repeat(5,minmax(130px,1fr))] gap-1"><div></div><div v-for="day in days" :key="day" class="p-2 text-center text-xs text-muted">{{ day }}</div><template v-for="time in ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00']" :key="time"><div class="pt-7 pr-2 text-right text-xs text-muted">{{ time }}</div><div v-for="dayIndex in 5" :key="dayIndex" class="min-h-20 border border-[var(--border)] p-1"><div v-if="lessonForDay(dayIndex - 1)" class="h-full border-l-2 border-[var(--accent)] p-2 text-xs"><p class="font-semibold">{{ lessonForDay(dayIndex - 1).subject?.name }}</p><p class="text-muted">{{ lessonForDay(dayIndex - 1).room?.name }}</p></div></div></template></div></div>
             <div v-if="activeMenu === 'Fehlzeiten'" class="border border-[var(--border)] p-4">
               <div class="mb-3 list-toolbar">
-                <input v-model="untisAbsenceSearch" class="field list-search" placeholder="Fehlzeiten suchen" />
+                <div class="field-icon-wrap list-search"><img :src="uiIcons.search" alt="" class="ui-icon text-muted" aria-hidden="true" /><input v-model="untisAbsenceSearch" class="field field-icon" placeholder="Fehlzeiten suchen" /></div>
                 <button @click="webuntisAbsenceListOpen = !webuntisAbsenceListOpen" class="btn btn-secondary btn-xs">
                   {{ webuntisAbsenceListOpen ? 'Liste einklappen' : 'Liste ausklappen' }}
                 </button>
