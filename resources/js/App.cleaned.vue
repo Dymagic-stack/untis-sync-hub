@@ -931,15 +931,7 @@ function closeSyncDetails() {
       </div>
 
       <div v-else-if="canAccessSyncHub" class="sync-layout">
-        <aside :class="['sync-sidebar sync-sidebar-modern relative px-3 py-5 transition-all duration-150', syncDrawerCollapsed ? 'md:w-20' : 'md:w-72', 'w-full md:shrink-0']">
-          <button
-            @click="syncDrawerCollapsed = !syncDrawerCollapsed"
-            class="sync-sidebar-toggle btn btn-secondary absolute -right-3 top-6 hidden h-7 w-7 min-h-0 rounded-full p-0 md:flex"
-            :aria-label="syncDrawerCollapsed ? 'Menü aufklappen' : 'Menü einklappen'"
-          >
-            <img :src="syncDrawerCollapsed ? uiIcons.menu : uiIcons.menuOpen" alt="" class="ui-icon" aria-hidden="true" />
-          </button>
-
+        <aside :class="['sync-sidebar sync-sidebar-modern px-3 py-5 transition-all duration-150', syncDrawerCollapsed ? 'md:w-20' : 'md:w-72', 'w-full md:shrink-0']">
           <div :class="['sync-sidebar-brand mb-6', syncDrawerCollapsed ? 'is-collapsed' : '']">
             <img v-if="appLogoUrl" :src="appLogoUrl" alt="ATIW Logo" class="sync-brand-logo" />
             <div v-else class="sync-brand-fallback">ATIW</div>
@@ -947,12 +939,6 @@ function closeSyncDetails() {
               <p class="sync-brand-kicker">ATIW Plattform</p>
               <p class="sync-brand-title">Sync Hub</p>
             </div>
-          </div>
-
-          <div v-if="!syncDrawerCollapsed" class="sync-sidebar-metric">
-            <p class="metric-label">Offene Deltas</p>
-            <p class="metric-value">{{ openDeltaCount }}</p>
-            <div class="kpi-bar" role="presentation"><span class="kpi-bar-fill warn" :style="{ width: `${syncOpenPercent}%` }"></span></div>
           </div>
 
           <div class="sync-sidebar-nav mt-5 space-y-1">
@@ -995,17 +981,16 @@ function closeSyncDetails() {
         <section class="sync-main sync-main-modern">
           <header class="sync-main-header sync-main-header-modern">
             <div>
-              <h1 class="text-xl">Synchronisationsübersicht</h1>
-              <p class="text-sm text-muted">Monitoring, Deltas und Follow-up in einer Oberfläche.</p>
+              <h1 class="text-xl">{{ syncSection === 'dashboard' ? 'Dashboard' : syncSection === 'deltas' ? 'Deltas' : 'Sync-Logs' }}</h1>
             </div>
-            <div class="flex items-center gap-3">
-              <div class="badge badge-success">Verbunden</div>
-              <button @click="triggerSync" class="btn btn-primary">Sync jetzt starten</button>
+            <div class="sync-header-actions flex items-center gap-3">
+              <div class="badge badge-success sync-header-badge">Verbunden</div>
+              <button @click="triggerSync" class="btn btn-primary sync-header-button">Sync jetzt starten</button>
             </div>
           </header>
 
           <div class="page-content sync-page-content">
-            <section class="sync-hero-grid mb-6">
+            <section v-if="syncSection === 'dashboard'" class="sync-hero-grid mb-6">
               <article class="kpi-card sync-hero-card">
                 <p class="kpi-title"><img :src="uiIcons.filter" alt="" class="ui-icon" aria-hidden="true" /> Offene Deltas</p>
                 <p class="kpi-value">{{ openDeltaCount }}</p>
@@ -1023,7 +1008,7 @@ function closeSyncDetails() {
               </article>
             </section>
 
-            <section v-if="syncSection === 'dashboard' || syncSection === 'deltas'" class="card sync-panel sync-panel-modern">
+            <section v-if="syncSection === 'deltas'" class="card sync-panel sync-panel-modern">
               <div class="card-header flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2>Erkannte Abweichungen</h2>
@@ -1044,12 +1029,9 @@ function closeSyncDetails() {
                     :title="syncSortDirection === 'asc' ? 'Aufsteigend sortiert' : 'Absteigend sortiert'"
                     :aria-label="syncSortDirection === 'asc' ? 'Aufsteigend sortiert' : 'Absteigend sortiert'"
                   ><img :src="syncSortDirection === 'asc' ? uiIcons.arrowUp : uiIcons.arrowDown" alt="" class="ui-icon" aria-hidden="true" /></button>
-                  <button @click="syncListOpen = !syncListOpen" class="btn btn-secondary">
-                    {{ syncListOpen ? 'Liste einklappen' : 'Liste ausklappen' }}
-                  </button>
                 </div>
               </div>
-              <div v-if="syncListOpen" class="table-shell list-scroll">
+              <div class="table-shell list-scroll">
                 <table class="data-table">
                   <thead><tr><th>Pseudonym-ID</th><th>Klasse</th><th>Zeitraum</th><th>Sync-Status</th><th>Zielplattform</th></tr></thead>
                   <tbody>
@@ -1062,7 +1044,6 @@ function closeSyncDetails() {
                   </tbody>
                 </table>
               </div>
-              <p v-else class="p-4 text-sm text-muted">Liste eingeklappt.</p>
             </section>
 
             <section v-if="syncSection === 'logs'" class="mt-6 grid gap-6 lg:grid-cols-2">
