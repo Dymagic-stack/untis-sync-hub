@@ -45,7 +45,7 @@ class DemoAbsenceSeeder extends Seeder
             ['name' => 'Zoe Meyer', 'class' => 'FIS25B'],
         ];
 
-        $statuses = ['UNCONFIRMED', 'CONFIRMED', 'EXCUSED'];
+        $statuses = ['NACHFRAGEBEDARF', 'ABGEMELDET_OHNE_ATTEST', 'ABGEMELDET_MIT_ATTEST'];
         $reasons = ['Krankheit', 'Arzttermin', 'ÖPNV-Ausfall', 'Familientermin', 'Prüfungsvorbereitung'];
         $rows = [];
 

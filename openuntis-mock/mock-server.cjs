@@ -58,7 +58,7 @@ function buildDate(year, month, day) {
 }
 
 function buildWebUntisDemoAbsences(sourceStudents) {
-  const statuses = ['UNCONFIRMED', 'CONFIRMED', 'EXCUSED']
+  const statuses = ['NACHFRAGEBEDARF', 'ABGEMELDET_OHNE_ATTEST', 'ABGEMELDET_MIT_ATTEST']
   const reasons = ['Krankheit', 'Arzttermin', 'ÖPNV-Ausfall', 'Familientermin', 'Prüfungsvorbereitung']
   const rows = []
 
@@ -363,7 +363,7 @@ app.get('/api/seating/:className', (req, res) => {
 })
 
 app.post('/api/absences', (req, res) => {
-  const absence = { id: Math.max(0, ...absences.map((item) => item.id)) + 1, date: new Date().toISOString().slice(0, 10), status: 'UNCONFIRMED', ...req.body }
+  const absence = { id: Math.max(0, ...absences.map((item) => item.id)) + 1, date: new Date().toISOString().slice(0, 10), status: 'NACHFRAGEBEDARF', ...req.body }
   absences.unshift(absence)
   res.status(201).json(absence)
 })

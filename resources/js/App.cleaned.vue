@@ -722,21 +722,31 @@ async function deleteMoodleAbsence(absence) {
 
 async function saveUntisAbsence(event) {
   const payload = Object.fromEntries(new FormData(event.currentTarget))
+  payload.status = normalizeAbsenceStatus(payload.status)
   const id = selectedUntisAbsence.value?.id
-  if (!id) return
 
-  const response = await fetch(`${api}/absences/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  })
+  const response = id
+    ? await fetch(`${api}/absences/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    : await fetch(`${api}/absences`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
 
   if (response.ok) {
     absenceOpen.value = false
     selectedUntisAbsence.value = null
     await loadData()
-    notice.value = 'WebUntis-Fehlzeit geändert.'
+    notice.value = id ? 'WebUntis-Fehlzeit geändert.' : 'WebUntis-Fehlzeit erstellt.'
+    return
   }
+
+  const payloadError = await response.json().catch(() => ({}))
+  notice.value = payloadError?.message || 'WebUntis-Fehlzeit konnte nicht gespeichert werden.'
 }
 
 function closeSyncDetails() {
@@ -946,7 +956,7 @@ function closeSyncDetails() {
       <template v-else>
         <header class="flex h-14 items-center justify-between border-b border-[var(--border)] px-5"><div><strong>Untis Demo Schule</strong><p class="text-xs text-muted">WebUntis · {{ role === 'teacher' ? 'Lehrkraft' : 'Schüler/in' }}</p></div><div v-if="deltaContext" class="flex gap-2"><button @click="applyDeltaAndReturn" class="btn btn-primary">Neu abgleichen</button><button @click="mode = 'sync'; syncSection = 'deltas'" class="btn btn-secondary">Zum Sync-Hub</button></div><button v-else @click="logout" class="btn btn-secondary">Abmelden</button></header>
         <div class="flex min-h-[calc(100vh-56px)]"><aside class="w-52 shrink-0 border-r border-[var(--border)] p-3"><button v-for="menu in webuntisMenus" :key="menu" @click="activeMenu = menu" :class="['mb-1 w-full border-b border-[var(--border)] px-2 py-2 text-left text-sm', activeMenu === menu ? 'font-bold text-[var(--accent)]' : 'text-muted']">{{ menu }}</button></aside>
-          <main class="flex-1 p-5"><div class="mb-5 flex items-center justify-between"><h1>{{ activeMenu }}</h1><div class="flex gap-2"><button v-if="activeMenu === 'Fehlzeiten' && role === 'teacher'" @click="absenceOpen = true" class="btn btn-primary">Fehlzeit</button><button v-if="activeMenu === 'Stundenplan' && role === 'teacher'" @click="lessonOpen = true" class="btn btn-primary">Stunde</button></div></div>
+          <main class="flex-1 p-5"><div class="mb-5 flex items-center justify-between"><h1>{{ activeMenu }}</h1><div class="flex gap-2"><button v-if="activeMenu === 'Fehlzeiten' && role === 'teacher'" @click="selectedUntisAbsence = null; absenceOpen = true" class="btn btn-primary">Fehlzeit</button><button v-if="activeMenu === 'Stundenplan' && role === 'teacher'" @click="lessonOpen = true" class="btn btn-primary">Stunde</button></div></div>
             <div v-if="activeMenu === 'Stundenplan'" class="overflow-auto border border-[var(--border)] p-4"><div class="grid grid-cols-[60px_repeat(5,minmax(130px,1fr))] gap-1"><div></div><div v-for="day in days" :key="day" class="p-2 text-center text-xs text-muted">{{ day }}</div><template v-for="time in ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00']" :key="time"><div class="pt-7 pr-2 text-right text-xs text-muted">{{ time }}</div><div v-for="dayIndex in 5" :key="dayIndex" class="min-h-20 border border-[var(--border)] p-1"><div v-if="lessonForDay(dayIndex - 1)" class="h-full border-l-2 border-[var(--accent)] p-2 text-xs"><p class="font-semibold">{{ lessonForDay(dayIndex - 1).subject?.name }}</p><p class="text-muted">{{ lessonForDay(dayIndex - 1).room?.name }}</p></div></div></template></div></div>
             <div v-if="activeMenu === 'Fehlzeiten'" class="border border-[var(--border)]"><div class="table-shell p-4"><table class="data-table"><thead><tr><th>Datum</th><th>Abwesenheitsgrund</th><th>Status</th><th v-if="role === 'teacher'">Aktion</th></tr></thead><tbody><tr v-for="absence in untisAbsences" :key="absence.id"><td>{{ absence.date }}</td><td><p class="font-semibold">{{ absence.reason }}</p><p class="text-xs text-muted">{{ absence.studentName }} · {{ absence.className }}</p></td><td><span :class="['badge', statusBadgeClass(absence.status)]">{{ statusLabel(absence.status) }}</span></td><td v-if="role === 'teacher'"><div class="flex gap-1"><button @click="selectedUntisAbsence = absence; absenceOpen = true" class="btn btn-secondary">Bearbeiten</button><button @click="deleteAbsence(absence)" class="btn btn-danger">Löschen</button></div></td></tr></tbody></table><p v-if="!untisAbsences.length" class="py-10 text-center text-sm text-muted">Keine Abwesenheiten.</p></div></div>
             <div v-if="activeMenu === 'Klassen'" class="grid gap-3 md:grid-cols-3"><div v-for="schoolClass in classes" :key="schoolClass.id" class="border border-[var(--border)] p-4"><p class="font-semibold">{{ schoolClass.name }}</p><p class="text-xs text-muted">{{ schoolClass.track }}</p></div></div>
