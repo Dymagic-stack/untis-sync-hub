@@ -317,6 +317,8 @@ const seatingClass = ref('FIA25A')
 const seating = ref({})
 const draggedStudentId = ref('')
 const selectedSeatAbsence = ref(null)
+const selectedSeatStudentId = ref('')
+const seatingAbsenceDate = ref(new Date().toISOString().slice(0, 10))
 
 async function loadSeating() {
   const response = await fetch(`/api/sync-hub/seating/${encodeURIComponent(seatingClass.value)}`)
@@ -359,22 +361,41 @@ function dropStudent(event, seatNumber) {
 
   event.preventDefault()
   if (!draggedStudentId.value) return
+  moveStudentToSeat(draggedStudentId.value, seatNumber)
+  draggedStudentId.value = ''
+}
+
+function moveStudentToSeat(studentId, seatNumber) {
   const targetSeat = `seat-${seatNumber}`
   const occupant = seating.value[targetSeat]
-  const sourceSeat = Object.keys(seating.value).find(seat => seating.value[seat] === draggedStudentId.value)
+  const sourceSeat = Object.keys(seating.value).find(seat => seating.value[seat] === studentId)
   const next = { ...seating.value }
   if (occupant) {
     if (sourceSeat) next[sourceSeat] = occupant
   } else if (sourceSeat) {
     delete next[sourceSeat]
   }
-  next[targetSeat] = draggedStudentId.value
+  next[targetSeat] = studentId
   seating.value = next
-  draggedStudentId.value = ''
+}
+
+function chooseSeatStudent(studentId) {
+  selectedSeatStudentId.value = studentId
+}
+
+function placeSelectedStudent(seatNumber) {
+  if (!isTeacherRole.value || !selectedSeatStudentId.value) {
+    return
+  }
+  moveStudentToSeat(selectedSeatStudentId.value, seatNumber)
 }
 
 function studentHasAbsence(studentName) {
-  return moodleAbsences.value.find(absence => absence.student_name === studentName)
+  return moodleAbsences.value.find(absence => {
+    return absence.student_name === studentName
+      && absence.class_name === seatingClass.value
+      && absence.date === seatingAbsenceDate.value
+  })
 }
 
 async function uploadStudentPhoto(event, studentId) {
@@ -764,8 +785,10 @@ async function openMoodleView(viewName) {
 }
 
 async function openMoodleSeatplanForClass(className) {
-  if (className) {
+  if (className && classes.value.some(item => item.name === className)) {
     seatingClass.value = className
+  } else if (!classes.value.some(item => item.name === seatingClass.value) && classes.value.length) {
+    seatingClass.value = classes.value[0].name
   }
   await openMoodleView('seating')
 }
@@ -1089,7 +1112,7 @@ function closeSyncDetails() {
         <section class="moodle-course-box">
           <div class="moodle-course-box-head"><h2>Kursbereiche</h2><a href="#">Alles aufklappen</a></div>
           <ul class="moodle-course-list">
-            <li v-for="area in moodleCourseAreas" :key="area.label"><button type="button" @click="openMoodleSeatplanForClass('FS241')"><img :src="uiIcons.chevronRight" alt="" class="ui-icon" /><span>{{ area.label }} ({{ area.count }})</span></button></li>
+            <li v-for="area in moodleCourseAreas" :key="area.label"><button type="button" @click="openMoodleSeatplanForClass()"><img :src="uiIcons.chevronRight" alt="" class="ui-icon" /><span>{{ area.label }} ({{ area.count }})</span></button></li>
           </ul>
         </section>
 
@@ -1101,7 +1124,7 @@ function closeSyncDetails() {
         </div>
 
         <div class="moodle-seating-cta">
-          <button type="button" @click="openMoodleSeatplanForClass('FS241')" class="btn btn-primary">Zum Sitzplan mit Fehlzeiten</button>
+          <button type="button" @click="openMoodleSeatplanForClass()" class="btn btn-primary">Zum Sitzplan mit Fehlzeiten</button>
         </div>
 
         <div v-if="deltaContext" class="moodle-delta-actions">
@@ -1126,12 +1149,22 @@ function closeSyncDetails() {
           <aside class="border border-[var(--border)] bg-white p-4">
             <label class="mb-2 block text-xs font-bold text-muted">Klasse</label>
             <select v-model="seatingClass" class="field"><option v-for="schoolClass in classes" :key="schoolClass.id" :value="schoolClass.name">{{ schoolClass.name }}</option></select>
+            <label class="mb-2 mt-3 block text-xs font-bold text-muted">Fehlzeiten-Datum</label>
+            <input v-model="seatingAbsenceDate" type="date" class="field" />
             <h2 class="mb-3 mt-5">Schüler ({{ seatingStudents.length }})</h2>
             <div class="max-h-[590px] space-y-1 overflow-y-auto">
-              <div v-for="student in seatingStudents" :key="student.id" :draggable="isTeacherRole" @dragstart="dragStudent($event, student.id)" :class="['flex items-center gap-2 border-b border-[var(--border)] py-2', studentHasAbsence(student.name) ? 'opacity-50' : '']">
+              <button
+                v-for="student in seatingStudents"
+                :key="student.id"
+                type="button"
+                :draggable="isTeacherRole"
+                @dragstart="dragStudent($event, student.id)"
+                @click="chooseSeatStudent(student.id)"
+                :class="['flex w-full items-center gap-2 border-b border-[var(--border)] py-2 text-left', studentHasAbsence(student.name) ? 'opacity-50' : '', selectedSeatStudentId === student.id ? 'bg-[var(--accent-soft)]' : '']"
+              >
                 <div class="flex h-8 w-8 items-center justify-center bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]">{{ student.name.split(' ').map(n => n[0]).join('') }}</div>
                 <div><p class="text-sm font-semibold">{{ student.name }}</p><p class="text-xs text-muted">{{ student.className }}</p></div>
-              </div>
+              </button>
             </div>
           </aside>
 
@@ -1139,12 +1172,12 @@ function closeSyncDetails() {
             <h2 class="mb-4">Sitzplan {{ seatingClass }}</h2>
             <div class="mb-3 border border-[var(--border)] bg-[var(--surface-muted)] py-2 text-center text-xs text-muted">TAFEL</div>
             <div class="grid grid-cols-4 gap-2">
-              <div v-for="seatNumber in 20" :key="seatNumber" @dragover.prevent @drop="dropStudent($event, seatNumber)" :class="['flex min-h-24 items-center justify-center border p-2', seating[`seat-${seatNumber}`] ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border)] bg-[var(--surface-muted)]']">
+              <button v-for="seatNumber in 20" :key="seatNumber" type="button" @click="placeSelectedStudent(seatNumber)" @dragover.prevent @drop="dropStudent($event, seatNumber)" :class="['flex min-h-24 w-full items-center justify-center border p-2 text-left', seating[`seat-${seatNumber}`] ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border)] bg-[var(--surface-muted)]']">
                 <template v-if="studentById(seating[`seat-${seatNumber}`])">
                   <div class="text-center"><div class="mx-auto flex h-10 w-10 items-center justify-center bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]">{{ studentById(seating[`seat-${seatNumber}`]).name.split(' ').map(n => n[0]).join('') }}</div><p class="mt-2 text-xs font-semibold">{{ studentById(seating[`seat-${seatNumber}`]).name }}</p><span v-if="studentHasAbsence(studentById(seating[`seat-${seatNumber}`]).name)" class="badge badge-danger mt-1">Fehlt</span></div>
                 </template>
                 <span v-else class="text-xs text-muted">{{ seatNumber }}</span>
-              </div>
+              </button>
             </div>
           </section>
 
