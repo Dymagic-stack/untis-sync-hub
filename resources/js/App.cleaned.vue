@@ -930,58 +930,58 @@ function closeSyncDetails() {
         </form>
       </div>
 
-      <div v-else-if="canAccessSyncHub" class="flex min-h-screen flex-col md:flex-row">
-        <aside :class="['sidebar relative px-3 py-5 text-slate-100 transition-all duration-150', syncDrawerCollapsed ? 'md:w-20' : 'md:w-60', 'w-full md:shrink-0']">
+      <div v-else-if="canAccessSyncHub" class="sync-layout">
+        <aside :class="['sync-sidebar relative px-3 py-5 transition-all duration-150', syncDrawerCollapsed ? 'md:w-20' : 'md:w-60', 'w-full md:shrink-0']">
           <button
             @click="syncDrawerCollapsed = !syncDrawerCollapsed"
-            class="btn btn-secondary absolute -right-3 top-6 hidden h-7 w-7 min-h-0 rounded-full p-0 md:flex"
+            class="sync-sidebar-toggle btn btn-secondary absolute -right-3 top-6 hidden h-7 w-7 min-h-0 rounded-full p-0 md:flex"
             :aria-label="syncDrawerCollapsed ? 'Menü aufklappen' : 'Menü einklappen'"
           >
             <img :src="syncDrawerCollapsed ? uiIcons.menu : uiIcons.menuOpen" alt="" class="ui-icon" aria-hidden="true" />
           </button>
 
-          <div :class="['mb-8 flex items-center', syncDrawerCollapsed ? 'justify-center' : 'gap-2 px-1']">
-            <img v-if="appLogoUrl" :src="appLogoUrl" alt="ATIW Logo" class="h-8 w-8 rounded-md bg-white/10 object-contain p-1" />
-            <div v-else class="flex h-8 w-8 items-center justify-center rounded-md bg-white/15 text-xs font-bold">AT</div>
+          <div :class="['sync-sidebar-brand mb-8 flex items-center', syncDrawerCollapsed ? 'justify-center' : 'gap-2 px-1']">
+            <img v-if="appLogoUrl" :src="appLogoUrl" alt="ATIW Logo" class="h-8 w-8 rounded-md object-contain p-1" />
+            <div v-else class="flex h-8 w-8 items-center justify-center rounded-md text-xs font-bold">AT</div>
             <p v-if="!syncDrawerCollapsed" class="text-lg font-bold tracking-tight">ATIW Sync-Hub</p>
           </div>
 
-          <div class="space-y-1">
+          <div class="sync-sidebar-nav space-y-1">
             <button
               v-for="item in syncNavItems"
               :key="item.key"
               @click="syncSection = item.key"
-              :class="['sidebar-link', syncDrawerCollapsed ? 'justify-center px-0' : '', syncSection === item.key ? 'active' : '']"
+              :class="['sync-nav-item', syncDrawerCollapsed ? 'justify-center px-0' : '', syncSection === item.key ? 'active' : '']"
               :title="syncDrawerCollapsed ? item.label : ''"
               :aria-label="item.label"
             >
-              <span class="sidebar-link-icon" aria-hidden="true"><img :src="item.icon" alt="" class="ui-icon" /></span>
+              <span class="sync-nav-item-icon" aria-hidden="true"><img :src="item.icon" alt="" class="ui-icon" /></span>
               <span v-if="!syncDrawerCollapsed">{{ item.label }}</span>
             </button>
 
             <button
               @click="navigateToSwagger"
-              :class="['sidebar-link', syncDrawerCollapsed ? 'justify-center px-0' : '']"
+              :class="['sync-nav-item', syncDrawerCollapsed ? 'justify-center px-0' : '']"
               :title="syncDrawerCollapsed ? 'Swagger API' : ''"
               aria-label="Swagger API"
             >
-              <span class="sidebar-link-icon" aria-hidden="true"><img :src="uiIcons.settings" alt="" class="ui-icon" /></span>
+              <span class="sync-nav-item-icon" aria-hidden="true"><img :src="uiIcons.settings" alt="" class="ui-icon" /></span>
               <span v-if="!syncDrawerCollapsed">Swagger API</span>
             </button>
             <button
               @click="logoutSyncHub"
-              :class="['sidebar-link mt-4', syncDrawerCollapsed ? 'justify-center px-0' : '']"
+              :class="['sync-nav-item mt-4', syncDrawerCollapsed ? 'justify-center px-0' : '']"
               :title="syncDrawerCollapsed ? 'Abmelden' : ''"
               aria-label="Abmelden"
             >
-              <span class="sidebar-link-icon" aria-hidden="true"><img :src="uiIcons.logout" alt="" class="ui-icon" /></span>
+              <span class="sync-nav-item-icon" aria-hidden="true"><img :src="uiIcons.logout" alt="" class="ui-icon" /></span>
               <span v-if="!syncDrawerCollapsed">Abmelden</span>
             </button>
           </div>
         </aside>
 
-        <section class="flex-1 border-l border-[var(--color-border)] bg-[var(--color-canvas)]">
-          <header class="flex h-16 items-center justify-between gap-4 border-b border-[var(--color-border)] bg-white px-8">
+        <section class="sync-main">
+          <header class="sync-main-header">
             <h1 class="text-xl">Synchronisationsübersicht</h1>
             <div class="flex items-center gap-3">
               <div class="badge badge-success">Verbunden</div>
@@ -989,7 +989,7 @@ function closeSyncDetails() {
             </div>
           </header>
 
-          <div class="page-content">
+          <div class="page-content sync-page-content">
             <h2 class="mb-5 text-xl">{{ syncSection === 'dashboard' ? 'Dashboard' : syncSection === 'deltas' ? 'Deltas' : 'Sync-Logs' }}</h2>
 
             <section v-if="syncSection === 'dashboard'" class="mb-6 kpi-grid">
@@ -1010,7 +1010,7 @@ function closeSyncDetails() {
               </article>
             </section>
 
-            <section v-if="syncSection === 'dashboard' || syncSection === 'deltas'" class="card mt-6">
+            <section v-if="syncSection === 'dashboard' || syncSection === 'deltas'" class="card sync-panel mt-6">
               <div class="card-header flex flex-wrap items-center justify-between gap-3">
                 <h2>Erkannte Abweichungen</h2>
                 <div class="list-toolbar">
@@ -1051,11 +1051,11 @@ function closeSyncDetails() {
 
             <section v-if="syncSection === 'logs'" class="mt-6 grid gap-6">
               <div class="card"><div class="card-header"><h2>Sync-Logs</h2></div><div class="card-body space-y-2">
-                <div v-for="log in logs" :key="log.id" class="border-b border-[var(--color-border)] py-3 text-sm last:border-0"><p class="font-semibold">{{ log.message }}</p><p class="mt-1 text-xs text-muted">{{ log.created_at }} · {{ log.source }} · {{ log.changes }} Änderungen</p></div>
+                <div v-for="log in logs" :key="log.id" class="border-b border-[var(--border)] py-3 text-sm last:border-0"><p class="font-semibold">{{ log.message }}</p><p class="mt-1 text-xs text-muted">{{ log.created_at }} · {{ log.source }} · {{ log.changes }} Änderungen</p></div>
                 <p v-if="!logs.length" class="text-sm text-muted">Keine Logs vorhanden.</p>
               </div></div>
               <div class="card"><div class="card-header"><h2>Änderungen</h2></div><div class="card-body space-y-2">
-                <div v-for="change in changes" :key="change.id" class="border-b border-[var(--color-border)] py-3 text-sm last:border-0"><span class="font-semibold">{{ change.entity_type }}</span> {{ change.entity_id }} – {{ change.change_type }}</div>
+                <div v-for="change in changes" :key="change.id" class="border-b border-[var(--border)] py-3 text-sm last:border-0"><span class="font-semibold">{{ change.entity_type }}</span> {{ change.entity_id }} – {{ change.change_type }}</div>
                 <p v-if="!changes.length" class="text-sm text-muted">Keine Änderungen vorhanden.</p>
               </div></div>
             </section>
@@ -1067,10 +1067,10 @@ function closeSyncDetails() {
     <div v-if="selectedSyncRow" @click.self="closeSyncDetails" class="modal-backdrop">
       <div class="modal">
         <div class="mb-5 flex items-start justify-between gap-3"><div><h2>Delta-Detail</h2><p class="mt-1 text-xs text-muted">Pseudonym-ID: {{ selectedSyncRow.pseudo }}</p></div><button type="button" @click.stop="closeSyncDetails" class="btn btn-secondary">Schließen</button></div>
-        <div class="grid gap-3 rounded-md bg-[var(--color-surface-muted)] p-4 text-sm md:grid-cols-2"><p><span class="font-semibold">Klasse:</span> {{ selectedSyncRow.className }}</p><p><span class="font-semibold">Zeitraum:</span> {{ selectedSyncRow.period }}</p><p><span class="font-semibold">Student/in:</span> {{ selectedSyncRow.studentName || 'n/a' }}</p><p><span class="font-semibold">Szenario:</span> {{ selectedSyncRow.status }}</p><p><span class="font-semibold">WebUntis Status:</span> {{ selectedSyncRow.webuntisStatus ? statusLabel(selectedSyncRow.webuntisStatus) : 'fehlt' }}</p><p><span class="font-semibold">Moodle Status:</span> {{ selectedSyncRow.moodleStatus ? statusLabel(selectedSyncRow.moodleStatus) : 'fehlt' }}</p></div>
+        <div class="grid gap-3 rounded-md bg-[var(--surface-muted)] p-4 text-sm md:grid-cols-2"><p><span class="font-semibold">Klasse:</span> {{ selectedSyncRow.className }}</p><p><span class="font-semibold">Zeitraum:</span> {{ selectedSyncRow.period }}</p><p><span class="font-semibold">Student/in:</span> {{ selectedSyncRow.studentName || 'n/a' }}</p><p><span class="font-semibold">Szenario:</span> {{ selectedSyncRow.status }}</p><p><span class="font-semibold">WebUntis Status:</span> {{ selectedSyncRow.webuntisStatus ? statusLabel(selectedSyncRow.webuntisStatus) : 'fehlt' }}</p><p><span class="font-semibold">Moodle Status:</span> {{ selectedSyncRow.moodleStatus ? statusLabel(selectedSyncRow.moodleStatus) : 'fehlt' }}</p></div>
         <div class="alert alert-warning mt-3">{{ syncDeviationSummary(selectedSyncRow) }}</div>
         <div class="mt-5 flex items-center justify-end"><button @click="navigateTo(selectedSyncRow.targetMode)" class="btn btn-primary">Zur Zielplattform</button></div>
-        <div class="mt-5 border-t border-[var(--color-border)] pt-4"><h3>Automatische Erinnerung senden</h3><p class="mt-1 text-xs text-muted">Versendet eine Benachrichtigung zum Nachtragen oder Korrigieren.</p><div class="mt-3 space-y-2"><input v-model="reminderRecipient" placeholder="Empfänger" class="field"/><textarea v-model="reminderMessage" rows="3" class="field"></textarea></div><div class="mt-3 flex items-center justify-between gap-3"><p v-if="reminderNotice" class="text-xs text-muted">{{ reminderNotice }}</p><button @click="sendSyncReminder" :disabled="reminderPending" class="btn btn-primary ml-auto">{{ reminderPending ? 'Sende…' : 'Erinnerung senden' }}</button></div></div>
+        <div class="mt-5 border-t border-[var(--border)] pt-4"><h3>Automatische Erinnerung senden</h3><p class="mt-1 text-xs text-muted">Versendet eine Benachrichtigung zum Nachtragen oder Korrigieren.</p><div class="mt-3 space-y-2"><input v-model="reminderRecipient" placeholder="Empfänger" class="field"/><textarea v-model="reminderMessage" rows="3" class="field"></textarea></div><div class="mt-3 flex items-center justify-between gap-3"><p v-if="reminderNotice" class="text-xs text-muted">{{ reminderNotice }}</p><button @click="sendSyncReminder" :disabled="reminderPending" class="btn btn-primary ml-auto">{{ reminderPending ? 'Sende…' : 'Erinnerung senden' }}</button></div></div>
       </div>
     </div>
 
