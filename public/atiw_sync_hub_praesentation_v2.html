@@ -280,6 +280,27 @@
       transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    .slide svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin-inline: auto;
+    }
+
+    .morph-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: #F3F4F6;
+      padding: 0.25rem;
+      border: 1px solid #D5D8DE;
+      border-radius: 0.375rem;
+    }
+
+    .morph-toggle button {
+      min-width: 126px;
+      text-align: center;
+    }
+
     details[open] .bar-grow,
     .slide.active .bar-grow {
       transform: scaleX(1);
@@ -589,7 +610,7 @@
                 <span id="morph-status-title" class="text-xs font-mono font-bold uppercase text-[#1A1D21]">
                   Soll-Architektur: Zentrale Middleware
                 </span>
-                <div class="inline-flex bg-[#F3F4F6] p-1 border border-[#D5D8DE] rounded-md">
+                <div class="morph-toggle">
                   <button id="btn-state-ist" type="button" class="px-3 py-1 text-xs font-mono font-semibold text-[#5A6069] hover:text-[#1A1D21] rounded cursor-pointer transition">
                     Ist-Zustand
                   </button>
