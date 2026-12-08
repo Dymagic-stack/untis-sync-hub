@@ -922,7 +922,7 @@ function closeSyncDetails() {
       <div v-if="canAccessSyncHub && !syncAuthenticated" class="flex min-h-screen items-center justify-center p-6">
         <form @submit.prevent="loginSyncHub" class="card w-full max-w-md space-y-4 p-6">
           <div class="sync-login-brand">
-            <img :src="appLogoUrl || '/logos/ATIW Sync Hub Logo.jpeg'" alt="ATIW Sync Hub" class="sync-login-logo" />
+            <img :src="appLogoUrl || '/logos/atiw-sync-hub-logo.jpeg'" alt="ATIW Sync Hub" class="sync-login-logo" />
           </div>
           <h1 class="text-center text-slate-900">Sync-Hub Login</h1>
           <p class="text-center text-sm text-muted">Anmeldung mit Admin-Konto erforderlich.</p>
