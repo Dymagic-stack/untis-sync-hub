@@ -14,9 +14,40 @@ use App\Models\MoodleAbsence;
 
 class SyncHubController extends Controller
 {
+    private const STATUS_NACHFRAGEBEDARF = 'NACHFRAGEBEDARF';
+    private const STATUS_ABGEMELDET_OHNE_ATTEST = 'ABGEMELDET_OHNE_ATTEST';
+    private const STATUS_ABGEMELDET_MIT_ATTEST = 'ABGEMELDET_MIT_ATTEST';
+
     private function mockUrl(string $path): string
     {
         return rtrim(env('MOCK_API_URL', 'http://localhost:8000'), '/') . '/' . ltrim($path, '/');
+    }
+
+    private function normalizeAbsenceStatus(?string $status): string
+    {
+        $raw = strtoupper(trim((string) $status));
+
+        return match ($raw) {
+            'EXCUSED', 'ABGEMELDET_MIT_ATTEST' => self::STATUS_ABGEMELDET_MIT_ATTEST,
+            'CONFIRMED', 'ABGEMELDET_OHNE_ATTEST' => self::STATUS_ABGEMELDET_OHNE_ATTEST,
+            'UNCONFIRMED', 'NACHFRAGEBEDARF' => self::STATUS_NACHFRAGEBEDARF,
+            default => self::STATUS_NACHFRAGEBEDARF,
+        };
+    }
+
+    private function statusForMock(?string $status): string
+    {
+        return match ($this->normalizeAbsenceStatus($status)) {
+            self::STATUS_ABGEMELDET_MIT_ATTEST => 'EXCUSED',
+            self::STATUS_ABGEMELDET_OHNE_ATTEST => 'CONFIRMED',
+            default => 'UNCONFIRMED',
+        };
+    }
+
+    private function normalizeAbsenceRecord(array $record): array
+    {
+        $record['status'] = $this->normalizeAbsenceStatus($record['status'] ?? null);
+        return $record;
     }
 
     private function getMock(string $path, array $query = []): array
@@ -196,7 +227,9 @@ class SyncHubController extends Controller
 
     public function dashboard(): array
     {
-        return $this->getMock('/api/dashboard-stats');
+        $dashboard = $this->getMock('/api/dashboard-stats');
+        $dashboard['absences'] = array_map(fn (array $item) => $this->normalizeAbsenceRecord($item), $dashboard['absences'] ?? []);
+        return $dashboard;
     }
 
     public function timetable(Request $request): array
@@ -228,7 +261,8 @@ class SyncHubController extends Controller
 
     public function absences(): array
     {
-        return $this->getMock('/api/absences');
+        $absences = $this->getMock('/api/absences');
+        return array_map(fn (array $item) => $this->normalizeAbsenceRecord($item), $absences);
     }
 
     public function createAbsence(Request $request): array
@@ -238,12 +272,16 @@ class SyncHubController extends Controller
             'className' => ['required', 'string', 'max:50'],
             'date' => ['nullable', 'date'],
             'reason' => ['required', 'string', 'max:255'],
-            'status' => ['nullable', 'in:UNCONFIRMED,CONFIRMED,EXCUSED'],
+            'status' => ['nullable', 'string', 'max:64'],
         ]);
 
-        $response = Http::timeout(10)->post($this->mockUrl('/api/absences'), $validated);
+        $normalizedStatus = $this->normalizeAbsenceStatus($validated['status'] ?? null);
+        $mockPayload = $validated;
+        $mockPayload['status'] = $this->statusForMock($normalizedStatus);
+
+        $response = Http::timeout(10)->post($this->mockUrl('/api/absences'), $mockPayload);
         $response->throw();
-        $created = $response->json() ?? [];
+        $created = $this->normalizeAbsenceRecord($response->json() ?? []);
 
         $log = SyncLog::create(['direction' => 'hub_to_mock', 'source' => 'vue', 'status' => 'synced', 'changes' => 1, 'message' => 'Fehlzeit erstellt']);
         SyncChange::create(['sync_log_id' => $log->id, 'entity_type' => 'absence', 'entity_id' => (string) ($created['id'] ?? ''), 'change_type' => 'created', 'after' => $created]);
@@ -366,9 +404,15 @@ class SyncHubController extends Controller
     public function updateAbsence(Request $request, string $id): array
     {
         $before = collect($this->getMock('/api/absences'))->firstWhere('id', (int) $id);
-        $response = Http::timeout(10)->put($this->mockUrl("/api/absences/$id"), $request->all());
+        $input = $request->all();
+        if (array_key_exists('status', $input)) {
+            $input['status'] = $this->statusForMock($input['status']);
+        }
+
+        $response = Http::timeout(10)->put($this->mockUrl("/api/absences/$id"), $input);
         $response->throw();
-        $after = $response->json() ?? [];
+        $after = $this->normalizeAbsenceRecord($response->json() ?? []);
+        $before = is_array($before) ? $this->normalizeAbsenceRecord($before) : $before;
         $log = SyncLog::create(['direction' => 'hub_to_mock', 'source' => 'vue', 'status' => 'synced', 'changes' => 1, 'message' => 'Fehlzeit geändert']);
         SyncChange::create(['sync_log_id' => $log->id, 'entity_type' => 'absence', 'entity_id' => $id, 'change_type' => 'updated', 'before' => $before, 'after' => $after]);
         return $after;
@@ -409,7 +453,11 @@ class SyncHubController extends Controller
 
     public function moodleAbsences(): array
     {
-        return MoodleAbsence::latest()->get()->toArray();
+        return MoodleAbsence::latest()->get()->map(function (MoodleAbsence $absence) {
+            $record = $absence->toArray();
+            $record['status'] = $this->normalizeAbsenceStatus($record['status'] ?? null);
+            return $record;
+        })->toArray();
     }
 
     public function createMoodleAbsence(Request $request): array
@@ -419,10 +467,10 @@ class SyncHubController extends Controller
             'class_name' => ['required', 'string', 'max:50'],
             'date' => ['required', 'date'],
             'reason' => ['required', 'string', 'max:255'],
-            'status' => ['nullable', 'in:UNCONFIRMED,CONFIRMED,EXCUSED'],
+            'status' => ['nullable', 'string', 'max:64'],
         ]);
 
-        $validated['status'] = $validated['status'] ?? 'UNCONFIRMED';
+        $validated['status'] = $this->normalizeAbsenceStatus($validated['status'] ?? null);
         $absence = MoodleAbsence::create($validated);
 
         $log = SyncLog::create([
@@ -434,7 +482,9 @@ class SyncHubController extends Controller
             'entity_id' => (string) $absence->id, 'change_type' => 'created', 'after' => $absence->toArray(),
         ]);
 
-        return $absence->toArray();
+        $record = $absence->toArray();
+        $record['status'] = $this->normalizeAbsenceStatus($record['status'] ?? null);
+        return $record;
     }
 
     public function updateMoodleAbsence(Request $request, string $id): array
@@ -447,9 +497,9 @@ class SyncHubController extends Controller
             'class_name' => ['required', 'string', 'max:50'],
             'date' => ['required', 'date'],
             'reason' => ['required', 'string', 'max:255'],
-            'status' => ['nullable', 'in:UNCONFIRMED,CONFIRMED,EXCUSED'],
+            'status' => ['nullable', 'string', 'max:64'],
         ]);
-        $validated['status'] = $validated['status'] ?? 'UNCONFIRMED';
+        $validated['status'] = $this->normalizeAbsenceStatus($validated['status'] ?? null);
 
         $absence->update($validated);
 
@@ -463,7 +513,9 @@ class SyncHubController extends Controller
             'before' => $before, 'after' => $absence->toArray(),
         ]);
 
-        return $absence->toArray();
+        $record = $absence->toArray();
+        $record['status'] = $this->normalizeAbsenceStatus($record['status'] ?? null);
+        return $record;
     }
 
     public function deleteMoodleAbsence(string $id): array
@@ -504,8 +556,8 @@ class SyncHubController extends Controller
             }
 
             $moodleAbsence = $moodleByName->get($key);
-            $webuntisStatus = strtoupper((string) ($webuntisAbsence['status'] ?? 'UNCONFIRMED'));
-            $moodleStatus = strtoupper((string) ($moodleAbsence->status ?? 'UNCONFIRMED'));
+            $webuntisStatus = $this->normalizeAbsenceStatus((string) ($webuntisAbsence['status'] ?? null));
+            $moodleStatus = $this->normalizeAbsenceStatus((string) ($moodleAbsence->status ?? null));
 
             $record = [
                 'key' => $key,
