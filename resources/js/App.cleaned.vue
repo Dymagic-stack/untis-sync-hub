@@ -31,7 +31,7 @@ const role = ref('student')
 const loginForm = ref({ username: '', password: '', role: 'student' })
 const loginError = ref('')
 const api = (runtimeConfig.apiBaseUrl || '/api/sync-hub').replace(/\/$/, '')
-const activeMenu = ref('Stundenplan')
+const activeMenu = ref('Heute')
 const dashboard = ref({ stats: {}, classes: [], absences: [] })
 const timetable = ref([])
 const classes = ref([])
@@ -67,6 +67,31 @@ const reminderNotice = ref('')
 const deltaContext = ref(null)
 
 const days = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag']
+const moodleCourseAreas = [
+  { label: 'Gastzugang', count: 2 },
+  { label: 'Aktuelles', count: 1 },
+  { label: 'Berufsfachschule', count: 6 },
+  { label: 'FST-Klassen', count: 10 },
+  { label: 'FIS-Klassen', count: 11 },
+  { label: 'FID-Klassen', count: 1 },
+  { label: 'SI-Klassen', count: 4 },
+  { label: 'SE-Klassen', count: 5 },
+  { label: 'EGS-Klassen', count: 4 },
+  { label: 'MI-Klassen', count: 5 },
+  { label: 'IK-Klassen', count: 6 },
+  { label: 'Ausbildungsbegleitender Bachelor', count: 37 },
+  { label: 'Verwaltung', count: 2 },
+  { label: 'Verschiedenes', count: 4 },
+]
+
+const webuntisSidebarItems = [
+  { key: 'Heute', label: 'Heute', icon: uiIcons.home },
+  { key: 'Übersicht', label: 'Übersicht', icon: uiIcons.menu },
+  { key: 'Mein Stundenplan', label: 'Mein Stundenplan', icon: uiIcons.settings },
+  { key: 'Weitere Stundenpläne', label: 'Weitere Stundenpläne', icon: uiIcons.more },
+  { key: 'Abwesenheiten', label: 'Abwesenheiten', icon: uiIcons.filter },
+  { key: 'Hausaufgaben', label: 'Hausaufgaben', icon: uiIcons.checkCircle },
+]
 
 const STATUS_NACHFRAGEBEDARF = 'NACHFRAGEBEDARF'
 const STATUS_ABGEMELDET_OHNE_ATTEST = 'ABGEMELDET_OHNE_ATTEST'
@@ -684,7 +709,7 @@ function login() {
   role.value = loginForm.value.role
   isAuthenticated.value = true
   loginError.value = ''
-  activeMenu.value = 'Stundenplan'
+  activeMenu.value = 'Heute'
 }
 
 function logout() {
@@ -719,7 +744,7 @@ async function navigateTo(targetMode) {
   if (targetMode === 'webuntis') {
     role.value = 'teacher'
     isAuthenticated.value = true
-    activeMenu.value = 'Fehlzeiten'
+    activeMenu.value = 'Abwesenheiten'
   }
   if (targetMode === 'moodle') {
     role.value = 'teacher'
@@ -1012,103 +1037,57 @@ function closeSyncDetails() {
     <div v-if="absenceOpen" @click.self="absenceOpen = false; selectedUntisAbsence = null" class="modal-backdrop"><form @submit.prevent="saveUntisAbsence" class="modal space-y-3"><div class="flex items-center justify-between"><h2>{{ selectedUntisAbsence ? 'Fehlzeit bearbeiten' : 'Neue Fehlzeit' }}</h2><button type="button" @click="absenceOpen = false; selectedUntisAbsence = null" class="btn btn-secondary">Schließen</button></div><input name="studentName" :value="selectedUntisAbsence?.studentName || deltaContext?.studentName || ''" required class="field" placeholder="Schülername"/><input name="className" :value="selectedUntisAbsence?.className || deltaContext?.className || seatingClass" required class="field" placeholder="Klasse"/><input name="date" type="date" :value="selectedUntisAbsence?.date || '2026-11-23'" class="field"/><input name="reason" :value="selectedUntisAbsence?.reason || ''" required class="field" placeholder="Grund"/><select name="status" class="field"><option v-for="option in absenceStatusOptions" :key="option.value" :value="option.value" :selected="normalizeAbsenceStatus(selectedUntisAbsence?.status) === option.value">{{ option.label }}</option></select><div class="flex justify-end gap-2"><button type="button" @click="absenceOpen = false; selectedUntisAbsence = null" class="btn btn-secondary">Abbrechen</button><button class="btn btn-primary">Speichern</button></div></form></div>
     <div v-if="moodleOpen" @click.self="closeMoodleAbsenceModal" class="modal-backdrop"><form @submit.prevent="saveMoodleAbsence" class="modal space-y-3"><h2>{{ selectedMoodleAbsence ? 'Moodle-Fehlzeit bearbeiten' : 'Fehlzeit erfassen' }}</h2><select name="class_name" v-model="seatingClass" @change="moodleForm.class_name = seatingClass; moodleForm.student_name = ''" required class="field"><option v-for="schoolClass in classes" :key="schoolClass.id" :value="schoolClass.name">{{ schoolClass.name }}</option></select><select name="student_name" v-model="moodleForm.student_name" required class="field"><option value="">Schüler auswählen</option><option v-for="student in seatingStudents" :key="student.id" :value="student.name">{{ student.name }}</option></select><input name="date" type="date" v-model="moodleForm.date" required class="field"/><input name="reason" v-model="moodleForm.reason" required class="field" placeholder="Grund"/><select name="status" v-model="moodleForm.status" class="field"><option v-for="option in absenceStatusOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select><div class="flex justify-end gap-2"><button type="button" @click="closeMoodleAbsenceModal" class="btn btn-secondary">Abbrechen</button><button class="btn btn-primary">Speichern</button></div></form></div>
 
-    <main v-if="mode === 'moodle'" class="min-h-screen bg-[var(--canvas)]">
-      <header class="h-16 border-b border-[var(--border)] bg-white"><div class="mx-auto flex h-full max-w-[1500px] items-center justify-between px-6"><strong class="text-[var(--accent)]">ATIW Moodle</strong><div v-if="deltaContext" class="flex gap-2"><button @click="applyDeltaAndReturn" class="btn btn-primary">Neu abgleichen</button><button @click="mode = 'sync'; syncSection = 'deltas'" class="btn btn-secondary">Zum Sync-Hub</button></div></div></header>
-      <div class="mx-auto max-w-[1500px] px-6 py-6">
-        <h1 class="mb-5">Klassenübersicht – Sitzplan</h1>
-        <div class="grid gap-5 xl:grid-cols-[220px_minmax(620px,1fr)_320px]">
-          <aside class="border border-[var(--border)] bg-white p-4">
-            <label class="mb-2 block text-xs font-bold text-muted">Klasse</label>
-            <select v-model="seatingClass" class="field"><option v-for="schoolClass in classes" :key="schoolClass.id" :value="schoolClass.name">{{ schoolClass.name }}</option></select>
-            <h2 class="mb-3 mt-5">Schüler ({{ seatingStudents.length }})</h2>
-            <div class="max-h-[590px] space-y-1 overflow-y-auto">
-              <div v-for="student in seatingStudents" :key="student.id" :draggable="isTeacherRole" @dragstart="dragStudent($event, student.id)" :class="['flex items-center gap-2 border-b border-[var(--border)] py-2', studentHasAbsence(student.name) ? 'opacity-50' : '']">
-                <div class="flex h-8 w-8 items-center justify-center bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]">{{ student.name.split(' ').map(n => n[0]).join('') }}</div>
-                <div><p class="text-sm font-semibold">{{ student.name }}</p><p class="text-xs text-muted">{{ student.className }}</p></div>
-              </div>
-            </div>
-          </aside>
-
-          <section class="border border-[var(--border)] bg-white p-5">
-            <div class="mb-4 flex items-center justify-between"><h2>Sitzplan {{ seatingClass }}</h2><button v-if="isTeacherRole" @click="saveSeating" class="btn btn-primary">Speichern</button></div>
-            <div class="mb-3 border border-[var(--border)] bg-[var(--surface-muted)] py-2 text-center text-xs text-muted">TAFEL</div>
-            <div class="grid grid-cols-4 gap-2">
-              <div v-for="seatNumber in 20" :key="seatNumber" @dragover.prevent @drop="dropStudent($event, seatNumber)" :class="['flex min-h-24 items-center justify-center border p-2', seating[`seat-${seatNumber}`] ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border)] bg-[var(--surface-muted)]']">
-                <template v-if="studentById(seating[`seat-${seatNumber}`])">
-                  <div class="text-center"><div class="mx-auto flex h-10 w-10 items-center justify-center bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]">{{ studentById(seating[`seat-${seatNumber}`]).name.split(' ').map(n => n[0]).join('') }}</div><p class="mt-2 text-xs font-semibold">{{ studentById(seating[`seat-${seatNumber}`]).name }}</p><span v-if="studentHasAbsence(studentById(seating[`seat-${seatNumber}`]).name)" class="badge badge-danger mt-1">Fehlt</span></div>
-                </template>
-                <span v-else class="text-xs text-muted">{{ seatNumber }}</span>
-              </div>
-            </div>
-          </section>
-
-          <aside class="border border-[var(--border)] bg-white p-4">
-            <div class="mb-3 flex items-center justify-between">
-              <h2>Fehlzeiten</h2>
-              <button
-                v-if="isTeacherRole"
-                @click="openMoodleAbsenceModal()"
-                class="btn btn-primary btn-icon"
-                title="Fehlzeit eintragen"
-                aria-label="Fehlzeit eintragen"
-              >+</button>
-            </div>
-            <div class="mb-3 list-toolbar">
-              <div class="field-icon-wrap list-search"><img :src="uiIcons.search" alt="" class="ui-icon text-muted" aria-hidden="true" /><input v-model="moodleAbsenceSearch" class="field field-icon" placeholder="Fehlzeiten suchen" /></div>
-              <button
-                @click="moodleAbsenceListOpen = !moodleAbsenceListOpen"
-                class="btn btn-secondary btn-icon"
-                :title="moodleAbsenceListOpen ? 'Liste einklappen' : 'Liste ausklappen'"
-                :aria-label="moodleAbsenceListOpen ? 'Liste einklappen' : 'Liste ausklappen'"
-              ><img :src="moodleAbsenceListOpen ? uiIcons.arrowDown : uiIcons.chevronRight" alt="" class="ui-icon" aria-hidden="true" /></button>
-            </div>
-            <div v-if="moodleAbsenceListOpen" class="list-scroll">
-              <div v-for="absence in filteredMoodleAbsences" :key="absence.id" class="moodle-absence-item">
-                <button
-                  type="button"
-                  class="moodle-absence-row"
-                  @click="toggleMoodleAbsenceDetails(absence.id)"
-                  :aria-expanded="expandedMoodleAbsenceId === absence.id"
-                >
-                  <div>
-                    <p class="text-sm font-semibold">{{ absence.student_name }}</p>
-                    <p class="mt-1 text-xs text-muted">{{ absence.class_name }}</p>
-                  </div>
-                  <span class="text-muted"><img :src="expandedMoodleAbsenceId === absence.id ? uiIcons.arrowDown : uiIcons.chevronRight" alt="" class="ui-icon" aria-hidden="true" /></span>
-                </button>
-
-                <div v-if="expandedMoodleAbsenceId === absence.id" class="moodle-absence-details">
-                  <p class="text-xs text-muted">{{ absence.date }} · {{ absence.reason }}</p>
-                  <span :class="['badge mt-2', statusBadgeClass(absence.status)]">{{ statusLabel(absence.status) }}</span>
-
-                  <div v-if="isTeacherRole" class="mt-3 flex gap-2">
-                    <button
-                      @click="openMoodleAbsenceModal(absence)"
-                      class="btn btn-secondary btn-icon"
-                      title="Bearbeiten"
-                      aria-label="Bearbeiten"
-                    ><img :src="uiIcons.settings" alt="" class="ui-icon" aria-hidden="true" /></button>
-                    <button
-                      @click="deleteMoodleAbsence(absence)"
-                      class="btn btn-danger btn-icon"
-                      title="Löschen"
-                      aria-label="Löschen"
-                    ><img :src="uiIcons.delete" alt="" class="ui-icon" aria-hidden="true" /></button>
-                    <button
-                      @click="closeMoodleAbsenceDetails"
-                      class="btn btn-secondary btn-icon"
-                      title="Schließen"
-                      aria-label="Schließen"
-                    ><img :src="uiIcons.close" alt="" class="ui-icon" aria-hidden="true" /></button>
-                  </div>
-                </div>
-              </div>
-              <p v-if="!filteredMoodleAbsences.length" class="text-sm text-muted">Keine passenden Fehlzeiten.</p>
-            </div>
-            <p v-else class="text-sm text-muted">Liste eingeklappt.</p>
-          </aside>
+    <main v-if="mode === 'moodle'" class="moodle-shell">
+      <header class="moodle-topbar">
+        <div class="moodle-brand">
+          <img v-if="appLogoUrl" :src="appLogoUrl" alt="ATIW Logo" class="moodle-brand-logo" />
+          <strong>ATIW Berufskolleg</strong>
         </div>
-      </div>
+        <nav class="moodle-nav">
+          <a href="#" class="active">Startseite</a>
+          <a href="#">Dashboard</a>
+          <a href="#">Meine Kurse</a>
+        </nav>
+        <div class="moodle-top-actions">
+          <button class="btn btn-icon" aria-label="Suche"><img :src="uiIcons.search" alt="" class="ui-icon" /></button>
+          <button class="btn btn-icon" aria-label="Benachrichtigungen"><img :src="uiIcons.more" alt="" class="ui-icon" /></button>
+          <button class="btn btn-icon" aria-label="Einstellungen"><img :src="uiIcons.settings" alt="" class="ui-icon" /></button>
+          <div class="moodle-avatar">MD</div>
+        </div>
+      </header>
+
+      <section class="moodle-content">
+        <div class="moodle-headline">
+          <h1>ATIW-Lernplattform</h1>
+          <h2>Hallo, Maximilian Drescher! <span aria-hidden="true">👋</span></h2>
+        </div>
+
+        <article class="moodle-message-card">
+          <p>Liebe Besucher der ATIW Lernplattform,</p>
+          <p>sollten Sie als Gast an einer Online-Sitzung teilnehmen wollen, benötigen Sie ein entsprechendes Passwort.</p>
+          <p>Wenden Sie sich hierzu bitte an Ihren jeweiligen Ansprechpartner im ATIW Berufskolleg.</p>
+          <p>Mit freundlichen Grüßen<br />Manfred Ziebell</p>
+        </article>
+
+        <section class="moodle-course-box">
+          <div class="moodle-course-box-head"><h2>Kursbereiche</h2><a href="#">Alles aufklappen</a></div>
+          <ul class="moodle-course-list">
+            <li v-for="area in moodleCourseAreas" :key="area.label"><button type="button"><img :src="uiIcons.chevronRight" alt="" class="ui-icon" /><span>{{ area.label }} ({{ area.count }})</span></button></li>
+          </ul>
+        </section>
+
+        <div class="moodle-search-footer">
+          <div class="field-icon-wrap moodle-footer-search">
+            <input class="field field-icon" placeholder="Kurse suchen" />
+            <button type="button" class="moodle-search-btn" aria-label="Suchen"><img :src="uiIcons.search" alt="" class="ui-icon" /></button>
+          </div>
+        </div>
+
+        <div v-if="deltaContext" class="moodle-delta-actions">
+          <button @click="applyDeltaAndReturn" class="btn btn-primary">Neu abgleichen</button>
+          <button @click="mode = 'sync'; syncSection = 'deltas'" class="btn btn-secondary">Zum Sync-Hub</button>
+        </div>
+      </section>
     </main>
 
     <main v-if="mode === 'webuntis'" class="min-h-screen bg-white">
@@ -1155,18 +1134,36 @@ function closeSyncDetails() {
         </div>
       </template>
       <template v-else>
-        <header class="flex h-14 items-center justify-between border-b border-[var(--border)] px-5"><div><strong>Untis Demo Schule</strong><p class="text-xs text-muted">WebUntis · {{ role === 'teacher' ? 'Lehrkraft' : 'Schüler/in' }}</p></div><div v-if="deltaContext" class="flex gap-2"><button @click="applyDeltaAndReturn" class="btn btn-primary">Neu abgleichen</button><button @click="mode = 'sync'; syncSection = 'deltas'" class="btn btn-secondary">Zum Sync-Hub</button></div><button v-else @click="logout" class="btn btn-secondary">Abmelden</button></header>
-        <div class="flex min-h-[calc(100vh-56px)]"><aside class="w-52 shrink-0 border-r border-[var(--border)] p-3"><button v-for="menu in webuntisMenus" :key="menu" @click="activeMenu = menu" :class="['mb-1 w-full border-b border-[var(--border)] px-2 py-2 text-left text-sm', activeMenu === menu ? 'font-bold text-[var(--accent)]' : 'text-muted']">{{ menu }}</button></aside>
-          <main class="flex-1 p-5"><div class="mb-5 flex items-center justify-between"><h1>{{ activeMenu }}</h1><div class="flex gap-2"><button v-if="activeMenu === 'Fehlzeiten' && role === 'teacher'" @click="selectedUntisAbsence = null; absenceOpen = true" class="btn btn-primary">Fehlzeit</button><button v-if="activeMenu === 'Stundenplan' && role === 'teacher'" @click="lessonOpen = true" class="btn btn-primary">Stunde</button></div></div>
-            <div v-if="activeMenu === 'Stundenplan'" class="overflow-auto border border-[var(--border)] p-4"><div class="grid grid-cols-[60px_repeat(5,minmax(130px,1fr))] gap-1"><div></div><div v-for="day in days" :key="day" class="p-2 text-center text-xs text-muted">{{ day }}</div><template v-for="time in ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00']" :key="time"><div class="pt-7 pr-2 text-right text-xs text-muted">{{ time }}</div><div v-for="dayIndex in 5" :key="dayIndex" class="min-h-20 border border-[var(--border)] p-1"><div v-if="lessonForDay(dayIndex - 1)" class="h-full border-l-2 border-[var(--accent)] p-2 text-xs"><p class="font-semibold">{{ lessonForDay(dayIndex - 1).subject?.name }}</p><p class="text-muted">{{ lessonForDay(dayIndex - 1).room?.name }}</p></div></div></template></div></div>
-            <div v-if="activeMenu === 'Fehlzeiten'" class="border border-[var(--border)] p-4">
+        <div class="webuntis-shell">
+          <aside class="webuntis-sidebar">
+            <div class="webuntis-brand"><div class="webuntis-un">un</div><div><p class="school">ATIW gGmbH<br />Paderborn</p><p class="term">2026/2027</p></div></div>
+            <nav>
+              <button
+                v-for="item in webuntisSidebarItems"
+                :key="item.key"
+                @click="activeMenu = item.key"
+                :class="['webuntis-nav-item', activeMenu === item.key ? 'active' : '']"
+              >
+                <img :src="item.icon" alt="" class="ui-icon" aria-hidden="true" />
+                <span>{{ item.label }}</span>
+              </button>
+            </nav>
+            <div class="webuntis-profile"><div class="avatar">MD</div><div><p>maximilian.drescher</p><small>Schüler*in</small></div><button @click="logout" class="webuntis-logout"><img :src="uiIcons.logout" alt="" class="ui-icon" />Abmelden</button></div>
+          </aside>
+
+          <main class="webuntis-main">
+            <div v-if="deltaContext" class="mb-4 flex gap-2"><button @click="applyDeltaAndReturn" class="btn btn-primary">Neu abgleichen</button><button @click="mode = 'sync'; syncSection = 'deltas'" class="btn btn-secondary">Zum Sync-Hub</button></div>
+            <h1 class="webuntis-title">Heute {{ new Intl.DateTimeFormat('de-DE').format(new Date()) }}</h1>
+
+            <section class="webuntis-card"><p><strong>Letzte Anmeldung:</strong> Donnerstag, 26.11.2026 11:17:50</p><p><strong>Letzte Planaktualisierung aus Untis:</strong> {{ logs[0]?.created_at || 'Dienstag, 08.12.2026 07:57:00' }}</p></section>
+            <section class="webuntis-card news"><h2>Nachrichten</h2><p>Keine Tagesnachrichten</p></section>
+
+            <section v-if="activeMenu === 'Abwesenheiten'" class="webuntis-card mt-5">
               <div class="mb-3 list-toolbar">
-                <div class="field-icon-wrap list-search"><img :src="uiIcons.search" alt="" class="ui-icon text-muted" aria-hidden="true" /><input v-model="untisAbsenceSearch" class="field field-icon" placeholder="Fehlzeiten suchen" /></div>
-                <button @click="webuntisAbsenceListOpen = !webuntisAbsenceListOpen" class="btn btn-secondary btn-xs">
-                  {{ webuntisAbsenceListOpen ? 'Liste einklappen' : 'Liste ausklappen' }}
-                </button>
+                <div class="field-icon-wrap list-search"><img :src="uiIcons.search" alt="" class="ui-icon text-muted" aria-hidden="true" /><input v-model="untisAbsenceSearch" class="field field-icon" placeholder="Abwesenheiten suchen" /></div>
+                <button v-if="role === 'teacher'" @click="selectedUntisAbsence = null; absenceOpen = true" class="btn btn-primary">Fehlzeit</button>
               </div>
-              <div v-if="webuntisAbsenceListOpen" class="table-shell list-scroll">
+              <div class="table-shell list-scroll">
                 <table class="data-table">
                   <thead><tr><th>Datum</th><th>Abwesenheitsgrund</th><th>Status</th><th v-if="role === 'teacher'">Aktion</th></tr></thead>
                   <tbody>
@@ -1178,13 +1175,9 @@ function closeSyncDetails() {
                     </tr>
                   </tbody>
                 </table>
-                <p v-if="!untisAbsences.length" class="py-10 text-center text-sm text-muted">Keine Abwesenheiten.</p>
+                <p v-if="!untisAbsences.length" class="py-6 text-center text-sm text-muted">Keine Abwesenheiten.</p>
               </div>
-              <p v-else class="text-sm text-muted">Liste eingeklappt.</p>
-            </div>
-            <div v-if="activeMenu === 'Klassen'" class="grid gap-3 md:grid-cols-3"><div v-for="schoolClass in classes" :key="schoolClass.id" class="border border-[var(--border)] p-4"><p class="font-semibold">{{ schoolClass.name }}</p><p class="text-xs text-muted">{{ schoolClass.track }}</p></div></div>
-            <div v-if="activeMenu === 'Schüler'" class="border border-[var(--border)] p-4"><input v-model="studentFilter" class="field mb-4" placeholder="Schüler suchen"/><table class="data-table"><thead><tr><th>Schüler</th><th>Klasse</th><th>Richtung</th></tr></thead><tbody><tr v-for="student in visibleStudents" :key="student.id"><td class="font-semibold">{{ student.name }}</td><td>{{ student.className }}</td><td>{{ student.trackCode }}</td></tr></tbody></table></div>
-            <div v-if="activeMenu === 'Unterricht'" class="grid gap-3 md:grid-cols-3"><div v-for="subject in subjects" :key="subject.id" class="border border-[var(--border)] p-4"><p class="font-semibold">{{ subject.name }}</p><p class="text-xs text-muted">{{ subject.shortName }}</p></div></div>
+            </section>
           </main>
         </div>
       </template>
