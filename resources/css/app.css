@@ -147,8 +147,10 @@
     .moodle-brand { display: flex; align-items: center; gap: 0.55rem; font-size: 0.85rem; }
     .moodle-brand-logo { height: 1.9rem; width: auto; object-fit: contain; }
     .moodle-nav { display: flex; align-items: center; gap: 1rem; margin-right: auto; margin-left: 1rem; }
-    .moodle-nav a { color: #1d2b3a; text-decoration: none; font-size: 0.88rem; padding: 0.9rem 0.15rem; border-bottom: 2px solid transparent; }
-    .moodle-nav a.active { border-bottom-color: var(--accent); }
+    .moodle-nav a,
+    .moodle-nav button { color: #1d2b3a; text-decoration: none; font-size: 0.88rem; padding: 0.9rem 0.15rem; border: 0; border-bottom: 2px solid transparent; background: transparent; }
+    .moodle-nav a.active,
+    .moodle-nav button.active { border-bottom-color: var(--accent); }
     .moodle-top-actions { display: flex; align-items: center; gap: 0.35rem; }
     .moodle-avatar { width: 2rem; height: 2rem; border-radius: 9999px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: #607387; font-size: 0.8rem; }
     .moodle-content { max-width: 62rem; margin: 0 auto; padding: 1.8rem 1.2rem; }
@@ -167,7 +169,10 @@
     .moodle-footer-search { max-width: 21rem; width: 100%; padding-right: 0.2rem; }
     .moodle-search-btn { border: 0; background: var(--accent); color: #fff; width: 2.1rem; height: 1.95rem; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; }
     .moodle-search-btn .ui-icon { color: #fff; }
+    .moodle-seating-cta { margin-top: 1.2rem; display: flex; justify-content: center; }
     .moodle-delta-actions { margin-top: 1.25rem; display: flex; gap: 0.55rem; justify-content: flex-end; }
+    .moodle-planner-view { max-width: 90rem; }
+    .moodle-planner-head { margin-bottom: 1rem; display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
 
     .webuntis-shell { min-height: 100vh; display: grid; grid-template-columns: 17rem 1fr; background: #eef2f6; }
     .webuntis-sidebar { border-right: 1px solid #dfe4ea; background: #fff; display: flex; flex-direction: column; padding: 0.8rem 0.8rem 1rem; }
