@@ -921,8 +921,17 @@ function closeSyncDetails() {
     <main v-if="mode === 'sync'" class="app-shell">
       <div v-if="canAccessSyncHub && !syncAuthenticated" class="flex min-h-screen items-center justify-center p-6">
         <form @submit.prevent="loginSyncHub" class="card w-full max-w-md space-y-4 p-6">
+          <div class="sync-login-brand">
+            <img :src="appLogoUrl || '/logos/ATIW Sync Hub Logo.jpeg'" alt="ATIW Sync Hub" class="sync-login-logo" />
+          </div>
           <h1 class="text-center text-slate-900">Sync-Hub Login</h1>
           <p class="text-center text-sm text-muted">Anmeldung mit Admin-Konto erforderlich.</p>
+
+          <button type="button" disabled class="sync-microsoft-login" aria-disabled="true" title="Microsoft-Anmeldung ist nicht verfügbar">
+            <span class="sync-microsoft-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span>Mit Microsoft anmelden</span>
+          </button>
+
           <input v-model="syncLoginForm.username" autocomplete="username" placeholder="Admin Benutzername" class="field" />
           <input v-model="syncLoginForm.password" type="password" autocomplete="current-password" placeholder="Passwort" class="field" />
           <p v-if="syncLoginError" class="alert alert-danger">{{ syncLoginError }}</p>

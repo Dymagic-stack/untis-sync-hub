@@ -35,7 +35,7 @@ services:
       - key: APP_FRONTEND_MODE
         value: sync
       - key: APP_LOGO_URL
-        value: /sync-logo.png
+        value: /logos/ATIW Sync Hub Logo.jpeg
       - key: SYNC_ADMIN_USERNAME
         value: admin
       - key: SYNC_ADMIN_PASSWORD_SALT
