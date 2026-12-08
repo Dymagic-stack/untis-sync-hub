@@ -981,7 +981,15 @@ const syncDashboardHasData = computed(() => {
       </div>
 
       <div v-else-if="canAccessSyncHub" class="sync-layout">
-        <aside :class="['sync-sidebar sync-sidebar-modern px-3 py-5 transition-all duration-150', syncDrawerCollapsed ? 'md:w-20' : 'md:w-72', 'w-full md:shrink-0']">
+        <aside :class="['sync-sidebar sync-sidebar-modern relative px-3 py-5 transition-all duration-150', syncDrawerCollapsed ? 'md:w-20' : 'md:w-72', 'w-full md:shrink-0']">
+          <button
+            @click="syncDrawerCollapsed = !syncDrawerCollapsed"
+            class="sync-sidebar-toggle btn btn-secondary absolute -right-3 top-6 hidden h-7 w-7 min-h-0 rounded-full p-0 md:flex"
+            :aria-label="syncDrawerCollapsed ? 'Menü aufklappen' : 'Menü einklappen'"
+          >
+            <img :src="syncDrawerCollapsed ? uiIcons.menu : uiIcons.menuOpen" alt="" class="ui-icon" aria-hidden="true" />
+          </button>
+
           <div :class="['sync-sidebar-brand mb-6', syncDrawerCollapsed ? 'is-collapsed' : '']">
             <img v-if="syncDrawerCollapsed" :src="syncCompactLogoUrl" alt="ASH Logo" class="sync-brand-logo sync-brand-logo-compact" />
             <img v-else-if="appLogoUrl" :src="appLogoUrl" alt="ATIW Logo" class="sync-brand-logo" />
