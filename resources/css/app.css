@@ -766,14 +766,6 @@
         .sync-main-header-modern h1 { font-size: 1.45rem; }
     }
 
-    *, *::before, *::after {
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
-        backdrop-filter: none !important;
-        background-image: none !important;
-    }
-
     .sync-login-logo { object-fit: contain; }
     .sync-chart-card { border: 1px solid var(--border); background: #fff; }
     .sync-chart-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
