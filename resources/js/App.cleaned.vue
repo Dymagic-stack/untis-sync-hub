@@ -931,7 +931,7 @@ function closeSyncDetails() {
       </div>
 
       <div v-else-if="canAccessSyncHub" class="sync-layout">
-        <aside :class="['sync-sidebar relative px-3 py-5 transition-all duration-150', syncDrawerCollapsed ? 'md:w-20' : 'md:w-60', 'w-full md:shrink-0']">
+        <aside :class="['sync-sidebar sync-sidebar-modern relative px-3 py-5 transition-all duration-150', syncDrawerCollapsed ? 'md:w-20' : 'md:w-72', 'w-full md:shrink-0']">
           <button
             @click="syncDrawerCollapsed = !syncDrawerCollapsed"
             class="sync-sidebar-toggle btn btn-secondary absolute -right-3 top-6 hidden h-7 w-7 min-h-0 rounded-full p-0 md:flex"
@@ -940,7 +940,7 @@ function closeSyncDetails() {
             <img :src="syncDrawerCollapsed ? uiIcons.menu : uiIcons.menuOpen" alt="" class="ui-icon" aria-hidden="true" />
           </button>
 
-          <div :class="['sync-sidebar-brand mb-8', syncDrawerCollapsed ? 'is-collapsed' : '']">
+          <div :class="['sync-sidebar-brand mb-6', syncDrawerCollapsed ? 'is-collapsed' : '']">
             <img v-if="appLogoUrl" :src="appLogoUrl" alt="ATIW Logo" class="sync-brand-logo" />
             <div v-else class="sync-brand-fallback">ATIW</div>
             <div v-if="!syncDrawerCollapsed" class="sync-brand-title-wrap">
@@ -949,7 +949,13 @@ function closeSyncDetails() {
             </div>
           </div>
 
-          <div class="sync-sidebar-nav space-y-1">
+          <div v-if="!syncDrawerCollapsed" class="sync-sidebar-metric">
+            <p class="metric-label">Offene Deltas</p>
+            <p class="metric-value">{{ openDeltaCount }}</p>
+            <div class="kpi-bar" role="presentation"><span class="kpi-bar-fill warn" :style="{ width: `${syncOpenPercent}%` }"></span></div>
+          </div>
+
+          <div class="sync-sidebar-nav mt-5 space-y-1">
             <button
               v-for="item in syncNavItems"
               :key="item.key"
@@ -971,9 +977,12 @@ function closeSyncDetails() {
               <span class="sync-nav-item-icon" aria-hidden="true"><img :src="uiIcons.settings" alt="" class="ui-icon" /></span>
               <span v-if="!syncDrawerCollapsed">Swagger API</span>
             </button>
+          </div>
+
+          <div class="sync-sidebar-footer mt-auto pt-5">
             <button
               @click="logoutSyncHub"
-              :class="['sync-nav-item mt-4', syncDrawerCollapsed ? 'justify-center px-0' : '']"
+              :class="['sync-nav-item', syncDrawerCollapsed ? 'justify-center px-0' : '']"
               :title="syncDrawerCollapsed ? 'Abmelden' : ''"
               aria-label="Abmelden"
             >
@@ -983,9 +992,12 @@ function closeSyncDetails() {
           </div>
         </aside>
 
-        <section class="sync-main">
-          <header class="sync-main-header">
-            <h1 class="text-xl">Synchronisationsübersicht</h1>
+        <section class="sync-main sync-main-modern">
+          <header class="sync-main-header sync-main-header-modern">
+            <div>
+              <h1 class="text-xl">Synchronisationsübersicht</h1>
+              <p class="text-sm text-muted">Monitoring, Deltas und Follow-up in einer Oberfläche.</p>
+            </div>
             <div class="flex items-center gap-3">
               <div class="badge badge-success">Verbunden</div>
               <button @click="triggerSync" class="btn btn-primary">Sync jetzt starten</button>
@@ -993,29 +1005,30 @@ function closeSyncDetails() {
           </header>
 
           <div class="page-content sync-page-content">
-            <h2 class="mb-5 text-xl">{{ syncSection === 'dashboard' ? 'Dashboard' : syncSection === 'deltas' ? 'Deltas' : 'Sync-Logs' }}</h2>
-
-            <section v-if="syncSection === 'dashboard'" class="mb-6 kpi-grid">
-              <article class="kpi-card">
+            <section class="sync-hero-grid mb-6">
+              <article class="kpi-card sync-hero-card">
                 <p class="kpi-title"><img :src="uiIcons.filter" alt="" class="ui-icon" aria-hidden="true" /> Offene Deltas</p>
                 <p class="kpi-value">{{ openDeltaCount }}</p>
                 <div class="kpi-bar" role="presentation"><span class="kpi-bar-fill warn" :style="{ width: `${syncOpenPercent}%` }"></span></div>
               </article>
-              <article class="kpi-card">
+              <article class="kpi-card sync-hero-card">
                 <p class="kpi-title"><img :src="uiIcons.checkCircle" alt="" class="ui-icon" aria-hidden="true" /> Synchronisiert</p>
                 <p class="kpi-value">{{ syncedCount }}</p>
                 <div class="kpi-bar" role="presentation"><span class="kpi-bar-fill ok" :style="{ width: `${syncCoveragePercent}%` }"></span></div>
               </article>
-              <article class="kpi-card">
+              <article class="kpi-card sync-hero-card">
                 <p class="kpi-title"><img :src="uiIcons.refresh" alt="" class="ui-icon" aria-hidden="true" /> Letzter Abgleich</p>
                 <p class="kpi-value kpi-value-sm">{{ lastSyncLabel }}</p>
                 <p class="text-xs text-muted mt-2">Abdeckungsgrad: {{ syncCoveragePercent }}%</p>
               </article>
             </section>
 
-            <section v-if="syncSection === 'dashboard' || syncSection === 'deltas'" class="card sync-panel mt-6">
+            <section v-if="syncSection === 'dashboard' || syncSection === 'deltas'" class="card sync-panel sync-panel-modern">
               <div class="card-header flex flex-wrap items-center justify-between gap-3">
-                <h2>Erkannte Abweichungen</h2>
+                <div>
+                  <h2>Erkannte Abweichungen</h2>
+                  <p class="text-xs text-muted mt-1">Gezielte Navigation in die Zielplattform inklusive Statusvergleich.</p>
+                </div>
                 <div class="list-toolbar">
                   <div class="field-icon-wrap list-search"><img :src="uiIcons.search" alt="" class="ui-icon text-muted" aria-hidden="true" /><input v-model="syncRowSearch" class="field field-icon" placeholder="Nach Pseudonym, Klasse, Status suchen" /></div>
                   <select v-model="syncSortKey" class="field sort-select" aria-label="Sortierfeld">
@@ -1052,7 +1065,7 @@ function closeSyncDetails() {
               <p v-else class="p-4 text-sm text-muted">Liste eingeklappt.</p>
             </section>
 
-            <section v-if="syncSection === 'logs'" class="mt-6 grid gap-6">
+            <section v-if="syncSection === 'logs'" class="mt-6 grid gap-6 lg:grid-cols-2">
               <div class="card"><div class="card-header"><h2>Sync-Logs</h2></div><div class="card-body space-y-2">
                 <div v-for="log in logs" :key="log.id" class="border-b border-[var(--border)] py-3 text-sm last:border-0"><p class="font-semibold">{{ log.message }}</p><p class="mt-1 text-xs text-muted">{{ log.created_at }} · {{ log.source }} · {{ log.changes }} Änderungen</p></div>
                 <p v-if="!logs.length" class="text-sm text-muted">Keine Logs vorhanden.</p>
