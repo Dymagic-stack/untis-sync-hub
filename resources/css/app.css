@@ -288,7 +288,7 @@
     .sync-layout { display: flex; min-height: 100vh; flex-direction: row; }
     .sync-sidebar {
         border-right: 1px solid #005ca8;
-        background: linear-gradient(180deg, #0b79d2 0%, #006EC7 42%, #0059a2 100%);
+        background: #0372ba;
         color: #eaf3ff;
     }
     .sync-sidebar-toggle {
@@ -386,7 +386,7 @@
     .sync-main {
         flex: 1;
         border-left: 1px solid var(--border);
-        background: linear-gradient(180deg, #f8fbff 0%, #f2f7fd 100%);
+        background: var(--canvas);
     }
     .sync-main-header {
         height: 4rem;
@@ -411,13 +411,8 @@
     .sync-page-content .data-table thead { background: #f5f8fc; }
     .sync-page-content .data-table tbody tr:hover { background: #f2f7fd; }
 
-    .sync-sidebar-modern {
-        background:
-            radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 35%),
-            linear-gradient(180deg, #0d7bd4 0%, #006EC7 42%, #04589f 100%);
-    }
     .sync-sidebar-modern .sync-sidebar-brand {
-        border-radius: 14px;
+        border-radius: 0;
         padding: 0.7rem;
     }
     .sync-sidebar-metric {
@@ -445,11 +440,6 @@
         border-top: 1px solid rgba(255, 255, 255, 0.2);
     }
 
-    .sync-main-modern {
-        background:
-            radial-gradient(circle at 100% 0%, #e8f4ff 0, transparent 30%),
-            linear-gradient(180deg, #f8fbff 0%, #f2f7fd 100%);
-    }
     .sync-main-header-modern {
         height: auto;
         min-height: 4.65rem;
@@ -491,19 +481,8 @@
         position: relative;
         overflow: hidden;
     }
-    .sync-hero-card::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 42px;
-        height: 42px;
-        border-bottom-left-radius: 999px;
-        background: linear-gradient(135deg, rgba(0, 110, 199, 0.16), rgba(0, 110, 199, 0));
-        pointer-events: none;
-    }
     .sync-panel-modern {
-        border-radius: 16px;
+        border-radius: 0;
         overflow: hidden;
     }
     .sync-panel-modern .card-header {
@@ -886,4 +865,47 @@
     .kpi-card {
         border-radius: var(--radius-container);
     }
+
+    main.app-shell {
+        --accent: #0372ba;
+        --accent-hover: #005a94;
+        --accent-soft: #e6f3fa;
+        background: var(--canvas);
+    }
+
+    main.app-shell .sync-sidebar { background: var(--accent); }
+    main.app-shell .sync-sidebar-toggle .ui-icon { filter: brightness(0); }
+
+    main.app-shell .card,
+    main.app-shell .card-header,
+    main.app-shell .kpi-card,
+    main.app-shell .btn,
+    main.app-shell .field,
+    main.app-shell .field-icon-wrap,
+    main.app-shell .badge,
+    main.app-shell .modal,
+    main.app-shell .alert,
+    main.app-shell .sync-microsoft-login,
+    main.app-shell .sync-chart-empty,
+    main.app-shell .kpi-bar,
+    main.app-shell .kpi-bar-fill {
+        border-radius: 0;
+    }
+
+    main.app-shell .card,
+    main.app-shell .kpi-card {
+        background: var(--surface);
+        box-shadow: none;
+    }
+
+    main.app-shell .btn-primary {
+        background: var(--accent);
+        box-shadow: none;
+    }
+    main.app-shell .btn-primary:not(:disabled):hover { background: var(--accent-hover); }
+    main.app-shell .sync-header-button:disabled { background: #8bb9df; }
+}
+
+@layer utilities {
+    main.app-shell .sync-sidebar-toggle { border-radius: 0; }
 }
