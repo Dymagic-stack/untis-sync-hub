@@ -19,7 +19,9 @@ $env:APP_KEY = "base64:..."
 docker compose up --build -d
 ```
 
-Der Container erstellt die SQLite-Datenbank bei jedem Start automatisch und führt Migrationen aus. Datenbank und Laravel-Storage werden über benannte Docker-Volumes persistent gehalten.
+Die Container erstellen ihre SQLite-Datenbanken automatisch und führen Migrationen aus. Der Sync-Hub und WebUntis verwenden die Moodle-Fehlzeiten des Moodle-Mock-Dienstes. Dessen Datenbank ist flüchtig; die Datenbank und der Storage des lokalen Sync-Hubs liegen in benannten Docker-Volumes.
+
+Bei einer bestehenden Installation vor dem erstmaligen Umstellen die bisherige Moodle-Datenbank sichern: Der Moodle-Container hatte zuvor kein persistentes Volume. Bereits im Sync-Hub separat gespeicherte Moodle-Einträge werden nicht automatisch in den Moodle-Dienst übernommen.
 
 Nach dem Start:
 
@@ -64,6 +66,8 @@ node openuntis-mock/mock-server.cjs
 ## Produktionsumgebung
 
 Für einen produktiven Host müssen `APP_URL`, `APP_KEY` und `MOCK_API_URL` gesetzt werden. Die SQLite-Datenbank muss persistent gemountet oder durch eine andere Laravel-kompatible Datenbank ersetzt werden.
+
+Bei getrennten Diensten muss `MOODLE_MOCK_URL` im Sync-Hub und WebUntis auf den Moodle-Mock zeigen. Im Moodle-Dienst selbst bleibt die Variable leer, damit er seine eigene Datenbank verwendet. Ohne diese Einstellung nutzt ein einzelner Dienst weiterhin seine lokale Datenbank.
 
 ## Online bereitstellen
 

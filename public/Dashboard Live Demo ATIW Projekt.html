@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>atiw-sync-hub – Demo-Leitstand</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f3f4f6;
+      --bg-surface: #ffffff;
+      --text-main: #1a1d21;
+      --text-muted: #5a6069;
+      --accent: #e30613;
+      --accent-contrast: #ffffff;
+      --border-color: #d5d8de;
+      --border-strong: #1a1d21;
+      --status-ok: #1e6043;
+      --status-warn: #8a5300;
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --space-xs: 0.5rem;
+      --space-sm: 1rem;
+      --space-md: 1.5rem;
+      --space-lg: 2.5rem;
+      --space-xl: 3.5rem;
+      --measure: 68ch;
+      --container-max: 64rem;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 100%;
+      line-height: 1.55;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-image: linear-gradient(to right, rgba(26, 29, 33, .035) 1px, transparent 1px), linear-gradient(to bottom, rgba(26, 29, 33, .035) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      padding: var(--space-xs) var(--space-sm);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: var(--space-sm);
+      top: var(--space-sm);
+      z-index: 100;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: var(--space-md);
+    }
+
+    /* Kopfbereich */
+    header {
+      border-bottom: 4px solid var(--accent);
+      background-color: var(--bg-surface);
+      padding-block: var(--space-md);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .site-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .site-title span {
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+
+    nav a {
+      color: var(--text-main);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+      font-size: 0.9375rem;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+    }
+
+    /* Hauptbereich */
+    main {
+      padding-block: var(--space-lg);
+    }
+
+    section {
+      margin-bottom: var(--space-xl);
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-sm) 0;
+      max-width: 28ch;
+    }
+
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.35rem;
+      line-height: 1.25;
+      margin: 0 0 var(--space-xs) 0;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    p {
+      margin: 0 0 var(--space-sm) 0;
+      max-width: var(--measure);
+    }
+
+    .lead {
+      font-size: 1.0625rem;
+      color: var(--text-muted);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Primäre Aktion (Wake-up) */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 2px solid var(--accent);
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      padding: 0.65rem 1.15rem;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--text-main);
+      border-color: var(--text-main);
+    }
+
+    .btn-primary:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
+
+    .wake-feedback {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Strukturierte Dienstetabelle */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      margin-top: var(--space-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--bg-page);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border-strong);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.is-hub {
+      background-color: #fff7f7;
+    }
+
+    .service-name {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .service-role {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      display: block;
+      max-width: 36ch;
+    }
+
+    .url-cell {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      word-break: break-all;
+    }
+
+    .status-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.45rem;
+      border: 1px solid var(--border-color);
+      border-radius: 2px;
+      background-color: var(--bg-page);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .status-badge[data-state="ready"] {
+      border-color: var(--status-ok);
+      color: var(--status-ok);
+    }
+
+    .status-badge[data-state="waking"] {
+      border-color: var(--status-warn);
+      color: var(--status-warn);
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .link-open {
+      display: inline-block;
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--accent);
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      text-decoration: none;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+
+    .link-open:hover {
+      background-color: var(--text-main);
+      border-color: var(--text-main);
+    }
+
+    .btn-copy {
+      appearance: none;
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--border-strong);
+    }
+
+    /* Zweispaltiges Raster */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    ol.demo-steps {
+      padding-left: 1.25rem;
+      margin: var(--space-sm) 0 0 0;
+      max-width: var(--measure);
+    }
+
+    ol.demo-steps li {
+      margin-bottom: var(--space-sm);
+      padding-left: 0.25rem;
+    }
+
+    ol.demo-steps strong {
+      display: block;
+      font-weight: 600;
+    }
+
+    dl.arch-specs {
+      margin: var(--space-sm) 0 0 0;
+      border-top: 1px solid var(--border-color);
+    }
+
+    dl.arch-specs div {
+      padding-block: 0.65rem;
+      border-bottom: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: 11rem 1fr;
+      gap: var(--space-xs);
+    }
+
+    @media (max-width: 32rem) {
+      dl.arch-specs div {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    dt {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    dd {
+      margin: 0;
+      font-size: 0.9375rem;
+    }
+
+    /* Fußbereich */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding-block: var(--space-md);
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Direkt zur Diensteübersicht</a>
+
+  <header>
+    <div class="wrap header-inner">
+      <p class="site-title">atiw-sync-hub <span>/ Demo-Leitstand</span></p>
+      <nav aria-label="Abschnittsnavigation">
+        <ul>
+          <li><a href="atiw_sync_hub_praesentation_v2.html" target="_blank" rel="noopener">Präsentation öffnen ↗</a></li>
+          <li><a href="#dienste">Render-Instanzen (5)</a></li>
+          <li><a href="#ablauf">Demo-Ablauf</a></li>
+          <li><a href="#architektur">Rahmendaten</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section aria-labelledby="hero-heading">
+      <h1 id="hero-heading">Zentrale Steuerung der 5 Container-Dienste</h1>
+      <p class="lead">
+        Zentraler Einstieg für die Live-Demo. Hier lassen sich die fünf Render-Dienste aufwecken und öffnen.
+      </p>
+      <div class="action-bar">
+        <button type="button" class="btn-primary" id="wakeAllBtn">Alle 5 Instanzen aufwecken</button>
+        <span class="wake-feedback" id="wakeSummary" role="status" aria-live="polite">Bereit für Prüfung</span>
+      </div>
+    </section>
+
+    <section id="dienste" aria-labelledby="dienste-heading">
+      <h2 id="dienste-heading">Bereitgestellte Container-Instanzen</h2>
+      <p>
+        Der Sync-Hub vergleicht die Fehlzeiten. Die übrigen Dienste stellen die Mock-Systeme und den periodischen Abgleich bereit.
+      </p>
+      <p>Der Browser kann die Antwort fremder Dienste beim Aufwecken nicht auswerten. „Anfrage gesendet“ bestätigt daher nicht deren Bereitschaft.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Dienst</th>
+              <th scope="col">Endpunkt</th>
+              <th scope="col">Erreichbarkeit</th>
+              <th scope="col">Aktion</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="is-hub" data-url="https://untis-sync-hub.onrender.com/up">
+              <td>
+                <span class="service-name">untis-sync-hub</span>
+                <span class="service-role">Dashboard für den Vergleich der Fehlzeiten und die Plattform-Verweise.</span>
+              </td>
+              <td class="url-cell">https://untis-sync-hub.onrender.com</td>
+              <td><span class="status-badge" data-status>Nicht geprüft</span></td>
+              <td>
+                <div class="row-actions">
+                  <a class="link-open" href="https://untis-sync-hub.onrender.com" target="_blank" rel="noopener noreferrer">Öffnen</a>
+                  <button type="button" class="btn-copy" data-copy="https://untis-sync-hub.onrender.com">URL kopieren</button>
+                </div>
+              </td>
+            </tr>
+            <tr data-url="https://untis-webuntis.onrender.com/up">
+              <td>
+                <span class="service-name">untis-webuntis</span>
+                <span class="service-role">Vue.js-Oberfläche zur realitätsnahen Erfassung und Änderung von Test-Fehlzeiten im Mock-Betrieb.</span>
+              </td>
+              <td class="url-cell">https://untis-webuntis.onrender.com</td>
+              <td><span class="status-badge" data-status>Nicht geprüft</span></td>
+              <td>
+                <div class="row-actions">
+                  <a class="link-open" href="https://untis-webuntis.onrender.com" target="_blank" rel="noopener noreferrer">Öffnen</a>
+                  <button type="button" class="btn-copy" data-copy="https://untis-webuntis.onrender.com">URL kopieren</button>
+                </div>
+              </td>
+            </tr>
+            <tr data-url="https://untis-moodle.onrender.com/up">
+              <td>
+                <span class="service-name">untis-moodle</span>
+                <span class="service-role">Isolierte Moodle-Testinstanz zur Verifizierung des Sitzplan-Abgleichs und der Zielplattform-Verweise.</span>
+              </td>
+              <td class="url-cell">https://untis-moodle.onrender.com</td>
+              <td><span class="status-badge" data-status>Nicht geprüft</span></td>
+              <td>
+                <div class="row-actions">
+                  <a class="link-open" href="https://untis-moodle.onrender.com" target="_blank" rel="noopener noreferrer">Öffnen</a>
+                  <button type="button" class="btn-copy" data-copy="https://untis-moodle.onrender.com">URL kopieren</button>
+                </div>
+              </td>
+            </tr>
+            <tr data-url="https://openuntis-mock.onrender.com">
+              <td>
+                <span class="service-name">openuntis-mock</span>
+                <span class="service-role">API-Mock für WebUntis mit synthetischen Testdaten.</span>
+              </td>
+              <td class="url-cell">https://openuntis-mock.onrender.com</td>
+              <td><span class="status-badge" data-status>Nicht geprüft</span></td>
+              <td>
+                <div class="row-actions">
+                  <a class="link-open" href="https://openuntis-mock.onrender.com" target="_blank" rel="noopener noreferrer">Öffnen</a>
+                  <button type="button" class="btn-copy" data-copy="https://openuntis-mock.onrender.com">URL kopieren</button>
+                </div>
+              </td>
+            </tr>
+            <tr data-url="https://untis-sync-runner.onrender.com/healthz">
+              <td>
+                <span class="service-name">untis-sync-runner</span>
+                <span class="service-role">Dedizierter Worker-Container zur periodischen Auslösung der lesenden Synchronisationsläufe.</span>
+              </td>
+              <td class="url-cell">https://untis-sync-runner.onrender.com</td>
+              <td><span class="status-badge" data-status>Nicht geprüft</span></td>
+              <td>
+                <div class="row-actions">
+                  <a class="link-open" href="https://untis-sync-runner.onrender.com" target="_blank" rel="noopener noreferrer">Öffnen</a>
+                  <button type="button" class="btn-copy" data-copy="https://untis-sync-runner.onrender.com">URL kopieren</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="split-grid">
+      <section id="ablauf" aria-labelledby="ablauf-heading">
+        <h2 id="ablauf-heading">Ablauf der Live-Demonstration</h2>
+        <ol class="demo-steps">
+          <li>
+            <strong>1. Container aus dem Standby holen</strong>
+            Vor Gesprächsbeginn alle 5 Dienste anpingen. Da der Render Free Tier nach 15 Minuten Inaktivität pausiert, dauert der Kaltstart rund 30 bis 50 Sekunden.
+          </li>
+          <li>
+            <strong>2. Abweichung im WebUntis-Mock erzeugen</strong>
+            In <code>untis-webuntis</code> eine Krankmeldung erfassen oder ihren Status ändern.
+          </li>
+          <li>
+            <strong>3. Delta-Erkennung und Verweis prüfen</strong>
+            Im <code>untis-sync-hub</code> den Abgleich auslösen und über den Plattform-Verweis zum Moodle-Mock wechseln.
+          </li>
+        </ol>
+      </section>
+
+      <section id="architektur" aria-labelledby="arch-heading">
+        <h2 id="arch-heading">Technische Rahmendaten</h2>
+        <dl class="arch-specs">
+          <div>
+            <dt>Zugriffsmodell</dt>
+            <dd>Ausschließlich lesender Abruf; gezielter Verweis auf Zielplattformen statt schreibender Eingriffe.</dd>
+          </div>
+          <div>
+            <dt>Datenschutz</dt>
+            <dd>Synthetische Spieldaten; EU-Region Frankfurt.</dd>
+          </div>
+          <div>
+            <dt>Datenhaltung</dt>
+            <dd>Ephemerer Testbetrieb im Render Free Tier (0,00 EUR Hostingkosten).</dd>
+          </div>
+          <div>
+            <dt>Auftraggeber</dt>
+            <dd>ATIW Berufskolleg Paderborn</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>IHK-Abschlussprojekt Winter 2026/27 · Fachinformatiker für Anwendungsentwicklung</span>
+      <span>Lokale Startdatei für Demonstrationszwecke</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const rows = Array.from(document.querySelectorAll('tbody tr[data-url]'));
+      const wakeBtn = document.getElementById('wakeAllBtn');
+      const summary = document.getElementById('wakeSummary');
+
+      async function pingService(row) {
+        const url = row.getAttribute('data-url');
+        const badge = row.querySelector('[data-status]');
+        badge.textContent = 'Wird geweckt …';
+        badge.setAttribute('data-state', 'waking');
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 90000);
+        try {
+          await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
+          badge.textContent = 'Anfrage gesendet';
+          badge.removeAttribute('data-state');
+          return true;
+        } catch (err) {
+          badge.textContent = 'Anfrage fehlgeschlagen';
+          badge.removeAttribute('data-state');
+          return false;
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
+      async function wakeAll() {
+        wakeBtn.disabled = true;
+        summary.textContent = 'Sende Aufweck-Anfragen an 5 Dienste …';
+        const results = await Promise.all(rows.map(pingService));
+        const okCount = results.filter(Boolean).length;
+        summary.textContent = okCount + ' von ' + rows.length + ' Anfragen abgeschlossen; Bereitschaft bitte beim Öffnen prüfen.';
+        wakeBtn.disabled = false;
+      }
+
+      wakeBtn.addEventListener('click', wakeAll);
+
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          const text = btn.getAttribute('data-copy');
+          const original = btn.textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = 'Kopiert';
+            setTimeout(function () {
+              btn.textContent = original;
+            }, 1500);
+          } catch (e) {
+            btn.textContent = 'Fehler';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

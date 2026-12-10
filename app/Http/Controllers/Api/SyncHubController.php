@@ -57,6 +57,21 @@ class SyncHubController extends Controller
         return $response->json() ?? [];
     }
 
+    private function moodleMockUrl(): ?string
+    {
+        $url = config('services.moodle_mock.url');
+
+        return $url ? rtrim($url, '/') . '/api/sync-hub/moodle/absences' : null;
+    }
+
+    private function proxyMoodleRequest(string $method, ?string $id = null, array $data = []): JsonResponse
+    {
+        $url = $this->moodleMockUrl() . ($id !== null ? '/' . rawurlencode($id) : '');
+        $response = Http::timeout(60)->send($method, $url, ['json' => $data]);
+
+        return response()->json($response->json(), $response->status());
+    }
+
     private function adminUsername(): string
     {
         return (string) env('SYNC_ADMIN_USERNAME', 'admin');
@@ -453,6 +468,13 @@ class SyncHubController extends Controller
 
     public function moodleAbsences(): array
     {
+        if ($url = $this->moodleMockUrl()) {
+            $response = Http::timeout(60)->get($url);
+            $response->throw();
+
+            return $response->json();
+        }
+
         return MoodleAbsence::latest()->get()->map(function (MoodleAbsence $absence) {
             $record = $absence->toArray();
             $record['status'] = $this->normalizeAbsenceStatus($record['status'] ?? null);
@@ -460,8 +482,12 @@ class SyncHubController extends Controller
         })->toArray();
     }
 
-    public function createMoodleAbsence(Request $request): array
+    public function createMoodleAbsence(Request $request): array|JsonResponse
     {
+        if ($this->moodleMockUrl()) {
+            return $this->proxyMoodleRequest('POST', data: $request->all());
+        }
+
         $validated = $request->validate([
             'student_name' => ['required', 'string', 'max:150'],
             'class_name' => ['required', 'string', 'max:50'],
@@ -487,8 +513,12 @@ class SyncHubController extends Controller
         return $record;
     }
 
-    public function updateMoodleAbsence(Request $request, string $id): array
+    public function updateMoodleAbsence(Request $request, string $id): array|JsonResponse
     {
+        if ($this->moodleMockUrl()) {
+            return $this->proxyMoodleRequest('PUT', $id, $request->all());
+        }
+
         $absence = MoodleAbsence::findOrFail((int) $id);
         $before = $absence->toArray();
 
@@ -518,8 +548,12 @@ class SyncHubController extends Controller
         return $record;
     }
 
-    public function deleteMoodleAbsence(string $id): array
+    public function deleteMoodleAbsence(string $id): array|JsonResponse
     {
+        if ($this->moodleMockUrl()) {
+            return $this->proxyMoodleRequest('DELETE', $id);
+        }
+
         $absence = MoodleAbsence::findOrFail((int) $id);
         $before = $absence->toArray();
         $absence->delete();
@@ -539,13 +573,13 @@ class SyncHubController extends Controller
     public function systemComparison(): array
     {
         $webuntisAbsences = collect($this->getMock('/api/absences'));
-        $moodleAbsences = MoodleAbsence::all();
+        $moodleAbsences = collect($this->moodleAbsences());
 
         $webuntisByName = $webuntisAbsences->keyBy(fn ($item) => strtolower($item['studentName'] ?? '') . '|' . ($item['date'] ?? ''));
-        $moodleByName = $moodleAbsences->keyBy(fn ($item) => strtolower($item->student_name) . '|' . $item->date->format('Y-m-d'));
+        $moodleByName = $moodleAbsences->reverse()->keyBy(fn ($item) => strtolower($item['student_name']) . '|' . $item['date']);
 
         $onlyInWebUntis = $webuntisAbsences->filter(fn ($item) => !$moodleByName->has(strtolower($item['studentName'] ?? '') . '|' . ($item['date'] ?? '')))->values();
-        $onlyInMoodle = $moodleAbsences->filter(fn ($item) => !$webuntisByName->has(strtolower($item->student_name) . '|' . $item->date->format('Y-m-d')))->values();
+        $onlyInMoodle = $moodleAbsences->filter(fn ($item) => !$webuntisByName->has(strtolower($item['student_name']) . '|' . $item['date']))->values();
 
         $statusDifferences = collect();
         $matchingRecords = collect();
@@ -557,13 +591,13 @@ class SyncHubController extends Controller
 
             $moodleAbsence = $moodleByName->get($key);
             $webuntisStatus = $this->normalizeAbsenceStatus((string) ($webuntisAbsence['status'] ?? null));
-            $moodleStatus = $this->normalizeAbsenceStatus((string) ($moodleAbsence->status ?? null));
+            $moodleStatus = $this->normalizeAbsenceStatus($moodleAbsence['status'] ?? null);
 
             $record = [
                 'key' => $key,
-                'student_name' => $webuntisAbsence['studentName'] ?? $moodleAbsence->student_name,
-                'class_name' => $webuntisAbsence['className'] ?? $moodleAbsence->class_name,
-                'date' => $webuntisAbsence['date'] ?? $moodleAbsence->date->format('Y-m-d'),
+                'student_name' => $webuntisAbsence['studentName'] ?? $moodleAbsence['student_name'],
+                'class_name' => $webuntisAbsence['className'] ?? $moodleAbsence['class_name'],
+                'date' => $webuntisAbsence['date'] ?? $moodleAbsence['date'],
                 'webuntis_status' => $webuntisStatus,
                 'moodle_status' => $moodleStatus,
             ];

@@ -4,6 +4,7 @@
 **/vendor
 **/dist
 **/public/build
+bootstrap/cache/*.php
 **/__pycache__
 **/*.pyc
 backend

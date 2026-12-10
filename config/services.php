@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'moodle_mock' => [
+        'url' => env('MOODLE_MOCK_URL'),
+    ],
+
 ];

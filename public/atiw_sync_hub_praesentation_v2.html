@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BWI SSD ITM A&amp;E Team 3 — Projektabschluss atiw-sync-hub</title>
+  <title>BWI SSD ITM Team 3 — Projektabschluss atiw-sync-hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -368,6 +368,10 @@
 
     <!-- Folien-Navigation & Werkzeuge -->
     <div class="flex items-center gap-2 sm:gap-3">
+      <a href="Dashboard%20Live%20Demo%20ATIW%20Projekt.html" target="_blank" rel="noopener"
+        class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#E30613] hover:bg-[#B8040F] text-white transition">
+        Demo-Leitstand ↗
+      </a>
       <div id="slide-dots" class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 bg-[#F3F4F6] border border-[#D5D8DE] rounded-md"></div>
 
       <button id="toggle-all-btn" type="button" title="Alle Bereiche auf aktueller Folie ein-/ausklappen (Taste E)"
@@ -398,7 +402,7 @@
     <div id="progress-bar" class="h-full bg-[#E30613] transition-all duration-400 ease-out" style="width: 10%"></div>
   </div>
 
-  <!-- HAUPTBÜHNE: 10 FOLIEN MIT AUSKLAPPBAREN INHALTEN -->
+  <!-- HAUPTBÜHNE -->
   <main id="slides-stage" class="relative flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 overflow-y-auto">
 
     <!-- =====================================================================
@@ -406,12 +410,10 @@
     ====================================================================== -->
     <section class="slide active flex flex-col justify-center px-1 sm:px-4" data-slide="1"
       data-notes="Hallo zusammen im Team 3! Ich stelle euch heute mein abgeschlossenes Projekt atiw-sync-hub für das ATIW Berufskolleg vor und zeige, wie ich vorgegangen bin und was am Ende herausgekommen ist. Da heute ein neuer Kollege mit dabei ist, der das Projekt noch nicht kennt, ordne ich zentrale Fachbegriffe direkt an der Stelle ein, an der ich sie umgesetzt habe.">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Linke 7 Spalten: Starke Typografie -->
-        <div class="lg:col-span-7">
+      <div class="max-w-4xl">
           <div class="stagger stagger-1 inline-flex items-center gap-2 px-2.5 py-1 mb-4 bg-white border border-[#D5D8DE] text-xs font-mono font-bold text-[#1A1D21]">
             <span class="w-2 h-2 rounded-full bg-[#E30613]"></span>
-            <span>SSD ITM A&amp;E Team 3 • Projektvorstellung</span>
+            <span>SSD ITM Team 3 • Projektvorstellung</span>
           </div>
           <h1 class="stagger stagger-1 text-4xl sm:text-6xl font-bold text-[#1A1D21] leading-[1.05] mb-4">
             Fehlzeiten abgleichen,<br />
@@ -420,90 +422,32 @@
           <p class="stagger stagger-2 text-base sm:text-lg text-[#5A6069] max-w-2xl leading-relaxed">
             Lesende Laravel-Middleware mit deterministischer SHA-256-Delta-Erkennung für das ATIW Berufskolleg Paderborn.
           </p>
-        </div>
-
-        <!-- Rechte 5 Spalten: Ausklappbarer Projekt-Steckbrief -->
-        <div class="stagger stagger-3 lg:col-span-5">
-          <details class="bwi-disclosure border-t-4 border-t-[#E30613]">
-            <summary>
-              <div>
-                <div class="text-[11px] font-mono font-bold uppercase text-[#E30613]">Rahmendaten</div>
-                <div class="font-bold text-[#1A1D21] text-base">Projekt-Steckbrief</div>
-              </div>
-              <span class="disclosure-chevron">▸</span>
-            </summary>
-            <div class="disclosure-body pt-3">
-              <dl class="space-y-2.5 text-sm">
-                <div class="flex justify-between border-b border-[#F3F4F6] pb-2">
-                  <dt class="text-[#5A6069]">Auftraggeber</dt>
-                  <dd class="font-bold text-[#1A1D21]">ATIW Berufskolleg Paderborn</dd>
-                </div>
-                <div class="flex justify-between border-b border-[#F3F4F6] pb-2">
-                  <dt class="text-[#5A6069]">Core-Stack</dt>
-                  <dd class="font-mono font-semibold text-[#1A1D21]">PHP 8.3 / Laravel / Vue 3</dd>
-                </div>
-                <div class="flex justify-between">
-                  <dt class="text-[#5A6069]">Zeitrahmen</dt>
-                  <dd class="font-mono font-bold text-[#E30613]">80h Plan / 84h Ist</dd>
-                </div>
-              </dl>
-            </div>
-          </details>
-        </div>
+        <p class="stagger stagger-3 mt-6 text-sm font-mono text-[#5A6069]">ATIW Berufskolleg Paderborn · Projektabschluss</p>
       </div>
+    </section>
 
-      <!-- Untere ausklappbare Kennzahlen-Leiste -->
-      <div class="stagger stagger-4 mt-6">
-        <details class="bwi-disclosure">
-          <summary>
-            <div class="flex items-center gap-3">
-              <span class="px-2 py-0.5 text-xs font-mono font-bold bg-[#1A1D21] text-white">KPIs</span>
-              <span class="font-bold text-[#1A1D21] text-sm sm:text-base">Kernzahlen</span>
-            </div>
-            <span class="disclosure-chevron">▸</span>
-          </summary>
-          <div class="disclosure-body pt-3">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-              <div class="p-3.5 bg-[#F3F4F6] border border-[#D5D8DE]">
-                <div class="text-xs font-mono text-[#8D949E]">MANUELLER AUFWAND IST</div>
-                <div class="text-2xl font-display font-bold text-[#1A1D21] mt-1">
-                  <span class="kpi-counter" data-target="180" data-suffix=" Min./Wo.">180 Min./Wo.</span>
-                </div>
-                <div class="text-xs text-[#5A6069] mt-0.5">ca. 30 Krankmeldungen pro Woche</div>
-              </div>
-              <div class="p-3.5 bg-[#F3F4F6] border border-[#D5D8DE]">
-                <div class="text-xs font-mono text-[#8D949E]">SCHNITTSTELLEN-MODUS</div>
-                <div class="text-2xl font-display font-bold text-[#E30613] mt-1">Read-Only</div>
-                <div class="text-xs text-[#5A6069] mt-0.5">Lizenz- &amp; DSGVO-konformer Abgleich</div>
-              </div>
-              <div class="p-3.5 bg-[#F3F4F6] border border-[#D5D8DE]">
-                <div class="text-xs font-mono text-[#8D949E]">DEPLOYMENT-TOPOLOGIE</div>
-                <div class="text-2xl font-display font-bold text-[#1A1D21] mt-1">
-                  <span class="kpi-counter" data-target="5" data-suffix=" Container">5 Container</span>
-                </div>
-                <div class="text-xs text-[#5A6069] mt-0.5">Docker via render.yaml (Frankfurt)</div>
-              </div>
-              <div class="p-3.5 bg-[#F3F4F6] border border-[#D5D8DE]">
-                <div class="text-xs font-mono text-[#8D949E]">DATENSCHUTZ-ARCHITEKTUR</div>
-                <div class="text-2xl font-display font-bold text-[#1A1D21] mt-1">
-                  <span class="kpi-counter" data-target="100" data-suffix=" % UUID">100 % UUID</span>
-                </div>
-                <div class="text-xs text-[#5A6069] mt-0.5">Keine Klarnamen in Sync-Tabellen</div>
-              </div>
-            </div>
-          </div>
-        </details>
-      </div>
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="2"
+      data-notes="Ich beginne mit der Ausgangslage und der Architektur. Danach zeige ich die Umsetzung und die Live-Demo, bevor ich Qualität, Wirtschaftlichkeit und Fazit zusammenfasse.">
+      <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21] mb-6">Agenda</h2>
+      <ol class="stagger stagger-2 max-w-3xl space-y-4 text-lg sm:text-xl font-display font-semibold text-[#1A1D21]">
+        <li><span class="font-mono text-sm text-[#E30613] mr-4">01</span>Ausgangslage</li>
+        <li><span class="font-mono text-sm text-[#E30613] mr-4">02</span>Architektur</li>
+        <li><span class="font-mono text-sm text-[#E30613] mr-4">03</span>Umsetzung</li>
+        <li><span class="font-mono text-sm text-[#E30613] mr-4">04</span>Live-Demo</li>
+        <li><span class="font-mono text-sm text-[#E30613] mr-4">05</span>Qualitätssicherung</li>
+        <li><span class="font-mono text-sm text-[#E30613] mr-4">06</span>Wirtschaftlichkeit</li>
+        <li><span class="font-mono text-sm text-[#E30613] mr-4">07</span>Fazit</li>
+      </ol>
     </section>
 
     <!-- =====================================================================
          FOLIE 2: AUSGANGSLAGE & RAHMENBEDINGUNGEN
     ====================================================================== -->
-    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="2"
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="3"
       data-notes="Krankmeldungen liefen bisher über manuelle E-Mail-Verteiler sowie getrennte Pflege in WebUntis und Moodle, was rund drei Stunden pro Woche bindet. Für den neuen Kollegen: Eine Read-Only-Schnittstelle heißt hier, dass das System Daten nur lesend abruft und nicht in Produktivsysteme zurückschreibt; zusätzlich durften keine Echtdaten in der Entwicklung liegen.">
       <div class="mb-4">
         <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
-          Ausgangslage &amp; Rahmenbedingungen
+          Ausgangslage
         </h2>
       </div>
 
@@ -584,8 +528,8 @@
           <details class="stagger stagger-4 bwi-disclosure border-l-4 border-l-[#1A1D21]">
             <summary>
               <div>
-                <div class="text-[11px] font-mono font-bold text-[#1A1D21] uppercase">Constraint 02 • DSGVO &amp; Infrastruktur</div>
-                <div class="font-bold text-[#1A1D21] text-base">Keine Echtdaten &amp; kein lokales Docker</div>
+                <div class="text-[11px] font-mono font-bold text-[#1A1D21] uppercase">Constraint 02 • Datenschutz</div>
+                <div class="font-bold text-[#1A1D21] text-base">Entwicklungsumgebung</div>
               </div>
               <span class="disclosure-chevron">▸</span>
             </summary>
@@ -602,11 +546,11 @@
     <!-- =====================================================================
          FOLIE 3: SOLL-ARCHITEKTUR & MAKE-OR-BUY
     ====================================================================== -->
-    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="3"
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="4"
       data-notes="Statt schreibender Eingriffe habe ich eine zentrale Abgleich-, Delta- und Verweisinstanz auf Basis von Open-Source-Komponenten entworfen, die Abweichungen erkennt und gezielt auf die nachzupflegende Plattform verweist. Ein passendes Standardprodukt gab es am Markt nicht, weshalb die Eigenentwicklung den klareren Weg bot.">
       <div class="mb-4">
         <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
-          Soll-Architektur &amp; Make-or-Buy
+          Lösungsansatz
         </h2>
       </div>
 
@@ -668,8 +612,8 @@
 
                 <g id="m-node-4" class="morph-node" transform="translate(289, 178)">
                   <rect id="m-rect-4" class="morph-rect" width="256" height="82" rx="4" fill="#FFFFFF" stroke="#8D949E" stroke-width="1.6" />
-                  <text id="m-t4-a" x="16" y="25" fill="#1A1D21" font-size="12" font-weight="700">04 Audit &amp; Transparenz</text>
-                  <text id="m-t4-b" x="16" y="45" fill="#1A1D21" font-size="11.5" font-weight="600">Dashboard, Logs &amp; Swagger UI</text>
+                  <text id="m-t4-a" x="16" y="25" fill="#1A1D21" font-size="12" font-weight="700">04 Nachvollziehbarkeit</text>
+                  <text id="m-t4-b" x="16" y="45" fill="#1A1D21" font-size="11.5" font-weight="600">Dashboard, Logs und Swagger UI</text>
                   <text id="m-t4-c" x="16" y="64" fill="#5A6069" font-size="10.5">Pseudonymisierte UUID-Datensätze</text>
                 </g>
               </svg>
@@ -695,7 +639,7 @@
                 </div>
                 <div class="p-3 bg-[#F3F4F6] border border-[#D5D8DE]">
                   <div class="font-bold text-[#1A1D21]">2. Native UUID-Pseudonymisierung</div>
-                  <div class="text-[#5A6069] mt-0.5">Datenschutz nach DSGVO Art. 5 &amp; Art. 32 direkt im Datenmodell verankert statt nachträglich angeflanscht.</div>
+                  <div class="text-[#5A6069] mt-0.5">Datenschutz nach DSGVO Art. 5 und Art. 32 direkt im Datenmodell verankert statt nachträglich angeflanscht.</div>
                 </div>
                 <div class="p-3 bg-[#F3F4F6] border border-[#D5D8DE]">
                   <div class="font-bold text-[#1A1D21]">3. Keine laufenden Lizenzgebühren</div>
@@ -715,11 +659,11 @@
     <!-- =====================================================================
          FOLIE 4: SYSTEMARCHITEKTUR AUF RENDER
     ====================================================================== -->
-    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="4"
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="5"
       data-notes="Da auf den Schulrechnern lokale Docker-Hosts durch fehlende Adminrechte und deaktivierte Virtualisierung blockiert waren, habe ich die Umgebung über render.yaml in fünf Docker-Container in der EU-Region Frankfurt verlagert. Einen eigenen Entra-ID-Container habe ich nach Aufwand-Nutzen-Abwägung wieder verworfen und stattdessen auf schlanke Laravel-Authentifizierung gesetzt.">
       <div class="mb-4">
         <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
-          Systemarchitektur auf Render
+          Architektur
         </h2>
       </div>
 
@@ -793,7 +737,7 @@
 
               <div id="arch-inspector" class="mt-2.5 px-3.5 py-2 bg-[#1A1D21] text-white text-xs font-mono flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[#E30613] font-bold" id="insp-name">untis-sync-hub (Core)</span>
-                <span class="text-[#D5D8DE]" id="insp-desc">Laravel 11 • PHP 8.3 • Steuert DeltaSyncService, Dashboard &amp; OpenAPI</span>
+                <span class="text-[#D5D8DE]" id="insp-desc">Laravel 11 • PHP 8.3 • Steuert DeltaSyncService, Dashboard und OpenAPI</span>
               </div>
             </div>
           </details>
@@ -843,11 +787,11 @@
     <!-- =====================================================================
          FOLIE 5: DATENMODELL & DATENSCHUTZ (UUID)
     ====================================================================== -->
-    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="5"
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="6"
       data-notes="Das relationale Schema über Laravel-Migrationen trennt Klassen, pseudonymisierte Schülerdatensätze, Fehlzeiten, DELTA_AUDIT und SYNC_LOG. Für den neuen Kollegen: UUID-Pseudonymisierung bedeutet, dass Datensätze über eine eindeutige Zufalls-ID (pseudonym_id) verknüpft werden statt über Klarnamen.">
       <div class="mb-4">
         <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
-          Datenmodell &amp; Datenschutz (UUID)
+          Datenmodell
         </h2>
       </div>
 
@@ -857,7 +801,7 @@
           <details class="bwi-disclosure">
             <summary>
               <div>
-                <div class="text-[11px] font-mono font-bold uppercase text-[#5A6069]">DSGVO Art. 5 &amp; Art. 32</div>
+                <div class="text-[11px] font-mono font-bold uppercase text-[#5A6069]">Datenschutz</div>
                 <div class="font-bold text-[#1A1D21] text-base">Relationales ERM-Datenmodell (Krähenfuß-Notation)</div>
               </div>
               <span class="disclosure-chevron">▸</span>
@@ -977,11 +921,11 @@
     <!-- =====================================================================
          FOLIE 6: SHA-256-DELTA-ENGINE & RESILIENZ
     ====================================================================== -->
-    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="6"
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="7"
       data-notes="In evaluateDelta() erzeuge ich aus normalisierten Datensatzfeldern einen SHA-256-Hash und vergleiche ihn gegen den gespeicherten Hash-Bestand. Für den neuen Kollegen: Ein SHA-256-Hash ist ein deterministischer Prüf-Fingerabdruck – ändert sich ein relevanter Wert, ändert sich auch der Hash sofort. Exponential Backoff bedeutet, dass bei Timeouts gestaffelt neu versucht wird.">
       <div class="mb-4">
         <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
-          SHA-256-Delta-Engine &amp; Resilienz
+          Delta-Erkennung
         </h2>
       </div>
 
@@ -992,7 +936,7 @@
             <summary>
               <div>
                 <div class="text-[11px] font-mono font-bold uppercase text-[#5A6069]">Laufzeitverhalten</div>
-                <div class="font-bold text-[#1A1D21] text-base">Resilienz- &amp; Abgleich-Pipeline (O(n))</div>
+                <div class="font-bold text-[#1A1D21] text-base">Abgleich-Pipeline (O(n))</div>
               </div>
               <span class="disclosure-chevron">▸</span>
             </summary>
@@ -1019,7 +963,7 @@
             <summary>
               <div class="flex items-center gap-2">
                 <span class="w-3 h-1.5 rounded-full bg-[#E30613]"></span>
-                <span class="font-mono font-bold text-sm text-white">DeltaSyncService.php — evaluateDelta() &amp; Hash-Simulator</span>
+                <span class="font-mono font-bold text-sm text-white">Hash-Simulator</span>
               </div>
               <span class="disclosure-chevron">▸</span>
             </summary>
@@ -1058,21 +1002,25 @@
     <!-- =====================================================================
          FOLIE 7: LIVE-DEMO & DASHBOARD-ANSICHT
     ====================================================================== -->
-    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="7"
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="8"
       data-notes="Hier folgt unsere kompakte Live-Demo (ca. 1,5–2 Minuten): Wir wechseln in die aktive Render-Instanz, lösen einen Synchronisationslauf aus, prüfen ein erkanntes Delta inklusive Zielplattform-Verweis und werfen einen Blick in SYNC_LOG. Falls der Render Free Tier schläft, dient diese interaktive Oberfläche als direkter Fallback.">
       <div class="mb-4">
         <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
-          Live-Demo &amp; Dashboard-Ansicht
+          Live-Demo
         </h2>
       </div>
 
       <div class="space-y-3.5">
+        <a href="Dashboard%20Live%20Demo%20ATIW%20Projekt.html" target="_blank" rel="noopener"
+          class="stagger stagger-2 inline-block px-4 py-2.5 bg-[#E30613] text-white font-bold text-sm hover:bg-[#B8040F] transition">
+          Demo-Leitstand öffnen ↗
+        </a>
         <!-- Ausklappbarer Live-Demo Ablaufplan (1,5 - 2 Min.) -->
         <details class="stagger stagger-2 bwi-disclosure border-l-4 border-l-[#E30613]">
           <summary>
             <div class="flex items-center gap-3">
               <span class="px-2 py-0.5 text-xs font-mono font-bold bg-[#E30613] text-white">LIVE-DEMO (1,5–2 MIN.)</span>
-              <span class="font-bold text-[#1A1D21] text-sm sm:text-base">Geplanter Demo-Pfad &amp; Free-Tier-Absicherung</span>
+              <span class="font-bold text-[#1A1D21] text-sm sm:text-base">Demo-Ablauf</span>
             </div>
             <span class="disclosure-chevron">▸</span>
           </summary>
@@ -1088,7 +1036,7 @@
               </div>
               <div class="p-3 bg-[#F3F4F6] border border-[#D5D8DE]">
                 <div class="font-mono font-bold text-[#1A1D21]">03 • VERWEIS</div>
-                <div class="text-[#1A1D21] font-semibold mt-0.5">Delta &amp; Zielplattform-Link prüfen</div>
+                <div class="text-[#1A1D21] font-semibold mt-0.5">Delta und Zielplattform prüfen</div>
               </div>
               <div class="p-3 bg-[#F3F4F6] border border-[#D5D8DE]">
                 <div class="font-mono font-bold text-[#5A6069]">04 • AUDIT</div>
@@ -1102,7 +1050,7 @@
         <details class="stagger stagger-3 bwi-disclosure">
           <summary>
             <div>
-              <div class="text-[11px] font-mono font-bold uppercase text-[#5A6069]">UI &amp; Swagger Schnittstelle</div>
+              <div class="text-[11px] font-mono font-bold uppercase text-[#5A6069]">Oberfläche</div>
               <div class="font-bold text-[#1A1D21] text-base">Interaktives Dashboard-Vorschau-Panel öffnen</div>
             </div>
             <span class="disclosure-chevron">▸</span>
@@ -1117,7 +1065,7 @@
                       <span>atiw-sync-hub</span>
                     </div>
                     <nav class="space-y-1 text-xs font-medium">
-                      <div class="px-3 py-1.5 bg-[#E30613] text-white font-bold">Dashboard &amp; Deltas</div>
+                      <div class="px-3 py-1.5 bg-[#E30613] text-white font-bold">Dashboard</div>
                       <div class="px-3 py-1.5 text-[#D5D8DE]">Sync-Logs (Audit)</div>
                       <div class="px-3 py-1.5 text-[#D5D8DE] font-mono">{...} Swagger UI API</div>
                       <div class="px-3 py-1.5 text-[#D5D8DE]">WebUntis / Moodle Mock</div>
@@ -1191,11 +1139,11 @@
     <!-- =====================================================================
          FOLIE 8: QUALITÄTSSICHERUNG & TESTFÄLLE
     ====================================================================== -->
-    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="8"
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="9"
       data-notes="Abgesichert habe ich die Umsetzung mit PHPUnit-Tests für Validierung, Hash-Bildung und Delta-Klassifizierung sowie mit End-to-End-Szenarien und Timeout-Simulationen über alle fünf Container.">
       <div class="mb-4">
         <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
-          Qualitätssicherung &amp; Testfälle
+          Qualitätssicherung
         </h2>
       </div>
 
@@ -1203,7 +1151,7 @@
         <details class="bwi-disclosure">
           <summary>
             <div>
-              <div class="text-[11px] font-mono font-bold uppercase text-[#E30613]">PHPUnit &amp; End-to-End-Tests</div>
+              <div class="text-[11px] font-mono font-bold uppercase text-[#E30613]">Tests</div>
               <div class="font-bold text-[#1A1D21] text-base">Testprotokoll TF-01 bis TF-05 einblenden</div>
             </div>
             <span class="disclosure-chevron">▸</span>
@@ -1235,13 +1183,13 @@
                   <tr class="hover:bg-[#F3F4F6] transition">
                     <td class="py-2.5 px-4 font-mono font-bold text-[#E30613]">TF-03</td>
                     <td class="py-2.5 px-4 font-bold">Attest-Nachreichung (Statuswechsel)</td>
-                    <td class="py-2.5 px-4 text-[#5A6069]">Neuer SHA-256-Hash berechnet &amp; in <code class="text-[#1A1D21] font-bold">DELTA_AUDIT</code> gesichert</td>
+                    <td class="py-2.5 px-4 text-[#5A6069]">Neuer SHA-256-Hash berechnet und in <code class="text-[#1A1D21] font-bold">DELTA_AUDIT</code> gesichert</td>
                     <td class="py-2.5 px-4 text-right font-mono font-bold text-[#1A1D21]">✓ PASS</td>
                   </tr>
                   <tr class="hover:bg-[#F3F4F6] transition">
                     <td class="py-2.5 px-4 font-mono font-bold text-[#E30613]">TF-04</td>
                     <td class="py-2.5 px-4 font-bold">API-Timeout bei <code class="text-xs">openuntis-mock</code></td>
-                    <td class="py-2.5 px-4 text-[#5A6069]">3 Retries (Exponential Backoff), Rollback &amp; Eintrag in <code class="text-[#1A1D21] font-bold">SYNC_LOG</code></td>
+                    <td class="py-2.5 px-4 text-[#5A6069]">3 Retries (Exponential Backoff), Rollback und Eintrag in <code class="text-[#1A1D21] font-bold">SYNC_LOG</code></td>
                     <td class="py-2.5 px-4 text-right font-mono font-bold text-[#1A1D21]">✓ PASS</td>
                   </tr>
                   <tr class="hover:bg-[#F3F4F6] transition">
@@ -1261,11 +1209,11 @@
     <!-- =====================================================================
          FOLIE 9: SOLL-IST-VERGLEICH & KOSTEN
     ====================================================================== -->
-    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="9"
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="10"
       data-notes="Geplant waren 80 Arbeitsstunden, realisiert habe ich 84 Stunden (+4 Stunden außerhalb der Planung). Der Mehraufwand in der Umsetzung (+8 Stunden durch Render-Verlagerung und Entra-ID-Evaluierung) wurde teilweise durch Einsparungen im Entwurf und in der Dokumentation ausgeglichen; übergeben wurde das Ergebnis kostenfrei.">
       <div class="mb-4">
         <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
-          Soll-Ist-Vergleich &amp; Kosten
+          Wirtschaftlichkeit
         </h2>
       </div>
 
@@ -1276,7 +1224,7 @@
             <summary>
               <div>
                 <div class="text-[11px] font-mono font-bold uppercase text-[#5A6069]">Zeitbilanz: 80 Std. Plan vs. 84 Std. Ist</div>
-                <div class="font-bold text-[#1A1D21] text-base">Phasenaufwand &amp; Abweichungen (+4,0 Std. Netto)</div>
+                <div class="font-bold text-[#1A1D21] text-base">Phasenaufwand (+4,0 Std. Netto)</div>
               </div>
               <span class="disclosure-chevron">▸</span>
             </summary>
@@ -1297,7 +1245,7 @@
                 <rect x="150" y="124" width="360" height="11" fill="#E30613" class="bar-grow" />
                 <text x="518" y="128" fill="#E30613" font-size="11" font-family="JetBrains Mono" font-weight="700">32h→40h (+8h)</text>
 
-                <text x="10" y="176" fill="#1A1D21" font-size="12" font-weight="700">4. QS &amp; Test</text>
+                <text x="10" y="176" fill="#1A1D21" font-size="12" font-weight="700">4. Tests</text>
                 <rect x="150" y="158" width="90" height="11" fill="#8D949E" class="bar-grow" />
                 <rect x="150" y="172" width="90" height="11" fill="#1A1D21" class="bar-grow" />
                 <text x="250" y="176" fill="#5A6069" font-size="11" font-family="JetBrains Mono">10h / 10h (±0h)</text>
@@ -1317,7 +1265,7 @@
             <summary>
               <div>
                 <div class="text-[11px] font-mono font-bold uppercase text-[#E30613]">Wirtschaftlichkeit</div>
-                <div class="font-bold text-[#1A1D21] text-base">Projektkosten &amp; BWI-Spendenmodell</div>
+                <div class="font-bold text-[#1A1D21] text-base">Projektkosten</div>
               </div>
               <span class="disclosure-chevron">▸</span>
             </summary>
@@ -1343,11 +1291,11 @@
     <!-- =====================================================================
          FOLIE 10: FAZIT & AUSBLICK
     ====================================================================== -->
-    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="10"
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="11"
       data-notes="Das Projektziel ist erreicht: Die Abgleich- und Verweislogik steht lauffähig, die Dokumentation inklusive Anwenderhandbuch und Swagger-UI ist erstellt und am 30.11.2026 abgenommen. Für einen echten Produktivbetrieb wären als nächste Schritte eine persistente Datenbank statt des Render Free Tiers, echte WebUntis-Lesedaten sowie optionale Hinweise zu Unterrichtsbeginn sinnvoll.">
       <div class="mb-4">
         <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
-          Fazit &amp; Ausblick
+          Fazit
         </h2>
       </div>
 
@@ -1372,7 +1320,7 @@
           <summary>
             <div>
               <div class="text-[11px] font-mono font-bold text-[#E30613]">AUSBAUSTUFE 01</div>
-              <div class="font-bold text-[#1A1D21] text-base">Persistenz &amp; Live-Read-API</div>
+              <div class="font-bold text-[#1A1D21] text-base">Produktivbetrieb</div>
             </div>
             <span class="disclosure-chevron">▸</span>
           </summary>
@@ -1402,7 +1350,7 @@
       <!-- Abschluss-Banner -->
       <div class="stagger stagger-5 bwi-card p-5 bg-white border-l-4 border-l-[#E30613] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div class="text-xs font-mono font-bold text-[#E30613] uppercase">SSD ITM A&amp;E Team 3 • Projektabschluss</div>
+          <div class="text-xs font-mono font-bold text-[#E30613] uppercase">SSD ITM Team 3 • Projektabschluss</div>
           <div class="text-lg font-bold text-[#1A1D21] mt-0.5">Vielen Dank für eure Aufmerksamkeit — offen für Fragen aus dem Team</div>
         </div>
         <div class="flex items-center gap-2 text-xs font-mono text-[#5A6069] bg-[#F3F4F6] px-3 py-2 border border-[#D5D8DE]">
@@ -1413,14 +1361,12 @@
       </div>
     </section>
 
-    <!-- =====================================================================
-         FOLIE 11: LIVE-DEMO LINKS & ABLAUF
-    ====================================================================== -->
-    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="11"
-      data-notes="Diese Folie dient als Startpunkt für die Live-Demo. Ich öffne zuerst den Sync-Hub, triggere den Lauf, springe auf Swagger und die beiden Mock-Systeme und komme dann in den Hub zurück. Falls ein Render-Dienst schläft, nutze ich zuerst den Health- oder Root-Call zum Warmstart.">
+    <!-- LIVE-DEMO -->
+    <section class="slide flex flex-col justify-center px-1 sm:px-4" data-slide="12"
+      data-notes="Ich öffne den Demo-Leitstand, wecke dort alle fünf Render-Dienste und starte anschließend den Abgleich im Sync-Hub.">
       <div class="mb-4">
         <h2 class="stagger stagger-1 text-2xl sm:text-3xl font-bold text-[#1A1D21]">
-          Live-Demo Links &amp; Ablauf
+          Demo-Leitstand
         </h2>
       </div>
 
@@ -1429,31 +1375,15 @@
           <details class="bwi-disclosure" open>
             <summary>
               <div>
-                <div class="text-[11px] font-mono font-bold uppercase text-[#1A1D21]">Direkte Einstiegspunkte</div>
-                <div class="font-bold text-[#1A1D21] text-base">Lokale Links für den Vorführmodus</div>
+                <div class="text-[11px] font-mono font-bold uppercase text-[#1A1D21]">Render-Dienste</div>
+                <div class="font-bold text-[#1A1D21] text-base">Zentraler Einstieg für die Vorführung</div>
               </div>
               <span class="disclosure-chevron">▸</span>
             </summary>
-            <div class="disclosure-body pt-3 space-y-3 text-sm">
-              <a href="http://localhost:8080" target="_blank" rel="noopener" class="block p-3 bg-[#F3F4F6] border border-[#D5D8DE] hover:border-[#1A1D21] transition">
-                <div class="font-mono font-bold text-[#E30613]">01 • Sync-Hub Dashboard</div>
-                <div class="text-[#5A6069]">http://localhost:8080</div>
-              </a>
-              <a href="http://localhost:8080/swagger" target="_blank" rel="noopener" class="block p-3 bg-[#F3F4F6] border border-[#D5D8DE] hover:border-[#1A1D21] transition">
-                <div class="font-mono font-bold text-[#1A1D21]">02 • Swagger API</div>
-                <div class="text-[#5A6069]">http://localhost:8080/swagger</div>
-              </a>
-              <a href="http://localhost:8081" target="_blank" rel="noopener" class="block p-3 bg-[#F3F4F6] border border-[#D5D8DE] hover:border-[#1A1D21] transition">
-                <div class="font-mono font-bold text-[#1A1D21]">03 • WebUntis Mock</div>
-                <div class="text-[#5A6069]">http://localhost:8081</div>
-              </a>
-              <a href="http://localhost:8082" target="_blank" rel="noopener" class="block p-3 bg-[#F3F4F6] border border-[#D5D8DE] hover:border-[#1A1D21] transition">
-                <div class="font-mono font-bold text-[#1A1D21]">04 • Moodle Mock</div>
-                <div class="text-[#5A6069]">http://localhost:8082</div>
-              </a>
-              <a href="http://localhost:8000/health" target="_blank" rel="noopener" class="block p-3 bg-[#F3F4F6] border border-[#D5D8DE] hover:border-[#1A1D21] transition">
-                <div class="font-mono font-bold text-[#1A1D21]">05 • OpenUntis Mock API (Health)</div>
-                <div class="text-[#5A6069]">http://localhost:8000/health</div>
+            <div class="disclosure-body pt-3 space-y-4 text-sm">
+              <p class="text-[#5A6069]">Der Leitstand bündelt die fünf Render-Dienste, ihre Links und die Funktion zum Aufwecken.</p>
+              <a href="Dashboard%20Live%20Demo%20ATIW%20Projekt.html" target="_blank" rel="noopener" class="inline-block px-4 py-3 bg-[#E30613] text-white font-bold hover:bg-[#B8040F] transition">
+                Demo-Leitstand öffnen ↗
               </a>
             </div>
           </details>
@@ -1480,7 +1410,7 @@
               <span class="disclosure-chevron">▸</span>
             </summary>
             <div class="disclosure-body pt-2.5 text-xs sm:text-sm text-[#5A6069] leading-relaxed">
-              Zuerst Health-/Root-URL öffnen, 20-40 Sekunden Warmup abwarten, dann die Demo-Reihenfolge starten. Falls nötig statische Folie 7 als visuelles Fallback verwenden.
+              Im Leitstand alle Dienste aufwecken und den Kaltstart abwarten. Falls nötig die Folie „Live-Demo“ als visuelles Fallback verwenden.
             </div>
           </details>
         </div>
@@ -1507,7 +1437,7 @@
   <!-- UNTERE STEUERUNGSLEISTE -->
   <footer id="bottom-footer" class="relative z-30 bg-white border-t border-[#D5D8DE] px-4 sm:px-8 py-2.5 flex items-center justify-between gap-4">
     <div id="footer-info" class="flex items-center gap-3 text-xs font-mono text-[#5A6069]">
-      <span>Folie <strong id="current-slide-num" class="text-[#1A1D21]">1</strong> / <span id="total-slides-num">11</span></span>
+      <span>Folie <strong id="current-slide-num" class="text-[#1A1D21]">1</strong> / <span id="total-slides-num">12</span></span>
     </div>
 
     <div class="flex items-center gap-2">
@@ -1672,7 +1602,7 @@
       const serviceDetails = {
         hub: {
           name: 'untis-sync-hub (Hauptcontainer)',
-          desc: 'Laravel 11 • PHP 8.3 • Steuert DeltaSyncService, Dashboard & Swagger UI'
+          desc: 'Laravel 11 • PHP 8.3 • Steuert DeltaSyncService, Dashboard und Swagger UI'
         },
         runner: {
           name: 'untis-sync-runner (Worker)',
@@ -1680,11 +1610,11 @@
         },
         webuntis: {
           name: 'untis-webuntis (Frontend-Mock)',
-          desc: 'Vue.js 3 & Vite • Nachbau der WebUntis-Maske zur Erfassung von Test-Deltas'
+          desc: 'Vue.js 3 mit Vite • Nachbau der WebUntis-Maske zur Erfassung von Test-Deltas'
         },
         mock: {
           name: 'openuntis-mock (API-Mock)',
-          desc: 'Simuliert getAbsences() mit synthetischen Spieldaten & Timeout-Fehlersimulation'
+          desc: 'Simuliert getAbsences() mit synthetischen Spieldaten und Timeout-Fehlersimulation'
         },
         moodle: {
           name: 'untis-moodle (Zielplattform)',
@@ -1854,7 +1784,7 @@
         if (!n1 || !n2) return;
 
         if (mode === 'ist') {
-          morphTitle.textContent = 'Ist-Zustand: Medienbruch & Doppelpflege';
+          morphTitle.textContent = 'Ist-Zustand: Doppelpflege';
           morphTitle.className = 'text-xs font-mono font-bold uppercase text-[#E30613]';
           btnIst.className = 'px-3 py-1 text-xs font-mono font-bold bg-[#E30613] text-white rounded cursor-pointer transition';
           btnSoll.className = 'px-3 py-1 text-xs font-mono font-semibold text-[#5A6069] hover:text-[#1A1D21] rounded cursor-pointer transition';
@@ -1872,7 +1802,7 @@
           document.getElementById('m-t1-a').textContent = '01 E-MAIL';
           document.getElementById('m-t1-b').textContent = 'Manueller Versand an wechselnde Empfängerlisten';
           document.getElementById('m-t2-a').textContent = '02 Medienbruch (Kein Abgleich)';
-          document.getElementById('m-t2-b').textContent = 'Sekretariat & Lehrkräfte tippen zweifach ab';
+          document.getElementById('m-t2-b').textContent = 'Sekretariat und Lehrkräfte tippen zweifach ab';
           document.getElementById('m-t3-a').textContent = '03 WebUntis (Isoliert)';
           document.getElementById('m-t3-b').textContent = 'Manuelle Nacherfassung';
           document.getElementById('m-t3-c').textContent = 'Kein Export zu Moodle';
@@ -1902,8 +1832,8 @@
           document.getElementById('m-t3-a').textContent = '03 Zielplattform-Verweis';
           document.getElementById('m-t3-b').textContent = 'Offene Deltas gezielt markieren';
           document.getElementById('m-t3-c').textContent = 'Direktlink zu WebUntis / Moodle';
-          document.getElementById('m-t4-a').textContent = '04 Audit & Transparenz';
-          document.getElementById('m-t4-b').textContent = 'Dashboard, Logs & Swagger UI';
+          document.getElementById('m-t4-a').textContent = '04 Nachvollziehbarkeit';
+          document.getElementById('m-t4-b').textContent = 'Dashboard, Logs und Swagger UI';
           document.getElementById('m-t4-c').textContent = 'Pseudonymisierte UUID-Datensätze';
         }
       }

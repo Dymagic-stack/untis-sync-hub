@@ -221,12 +221,17 @@ async function logoutSyncHub() {
 
 async function loadData() {
   try {
+    const fetchJson = async url => {
+      const response = await fetch(url)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      return response.json()
+    }
     const [dash, lessons, klass, fach, raum, schueler, moodle, vergleich, logData, changeData] = await Promise.all([
-      fetch(`${api}/dashboard`).then(r => r.json()), fetch(`${api}/timetable`).then(r => r.json()),
-      fetch(`${api}/classes`).then(r => r.json()), fetch(`${api}/subjects`).then(r => r.json()),
-      fetch(`${api}/rooms`).then(r => r.json()), fetch(`${api}/students`).then(r => r.json()),
-      fetch(`${api}/moodle/absences`).then(r => r.json()), fetch(`${api}/comparison`).then(r => r.json()),
-      fetch(`${api}/sync/logs`).then(r => r.json()), fetch(`${api}/sync/changes`).then(r => r.json()),
+      fetchJson(`${api}/dashboard`), fetchJson(`${api}/timetable`),
+      fetchJson(`${api}/classes`), fetchJson(`${api}/subjects`),
+      fetchJson(`${api}/rooms`), fetchJson(`${api}/students`),
+      fetchJson(`${api}/moodle/absences`), fetchJson(`${api}/comparison`),
+      fetchJson(`${api}/sync/logs`), fetchJson(`${api}/sync/changes`),
     ])
     dashboard.value = dash
     timetable.value = lessons.lessons || []
@@ -238,8 +243,10 @@ async function loadData() {
     comparison.value = vergleich
     logs.value = logData
     changes.value = changeData
+    return true
   } catch {
     notice.value = 'Daten konnten nicht geladen werden.'
+    return false
   }
 }
 
@@ -309,9 +316,11 @@ async function triggerSync() {
 
   syncRunPending.value = true
   try {
-    await fetch(`${api}/sync`, { method: 'POST' })
-    await loadData()
-    notice.value = 'Synchronisation abgeschlossen.'
+    const response = await fetch(`${api}/sync`, { method: 'POST' })
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    if (await loadData()) {
+      notice.value = 'Synchronisation abgeschlossen.'
+    }
   } catch {
     notice.value = 'Synchronisation konnte nicht gestartet werden.'
   } finally {
@@ -481,6 +490,7 @@ const syncTableRows = computed(() => {
     id: `wu-${index}-${item.id || item.studentName || item.date}`,
     pseudo: hashPseudoId(`${item.id || item.studentName || ''}-${item.className || ''}-${item.date || ''}-${index}`),
     className: item.className || 'n/a',
+    date: item.date,
     period: formatGermanPeriod(item.date),
     status: 'Nur WebUntis',
     targetText: 'In Moodle nachtragen',
@@ -495,6 +505,7 @@ const syncTableRows = computed(() => {
     id: `mo-${index}-${item.id || item.student_name || item.date}`,
     pseudo: hashPseudoId(`${item.id || item.student_name || ''}-${item.class_name || ''}-${item.date || ''}-${index}`),
     className: item.class_name || 'n/a',
+    date: item.date,
     period: formatGermanPeriod(item.date),
     status: 'Nur Moodle',
     targetText: 'In WebUntis prüfen',
@@ -509,6 +520,7 @@ const syncTableRows = computed(() => {
     id: `st-${index}-${item.key || item.student_name || item.date}`,
     pseudo: hashPseudoId(`${item.key || item.student_name || ''}-${item.date || ''}-${index}`),
     className: item.class_name || item.className || 'n/a',
+    date: item.date,
     period: formatGermanPeriod(item.date),
     status: 'Statusabweichung',
     targetText: 'In WebUntis prüfen',
@@ -523,6 +535,7 @@ const syncTableRows = computed(() => {
     id: `ok-${index}-${item.key || item.student_name || item.date}`,
     pseudo: hashPseudoId(`${item.key || item.student_name || ''}-${item.date || ''}-${index}`),
     className: item.class_name || item.className || 'n/a',
+    date: item.date,
     period: formatGermanPeriod(item.date),
     status: 'Synchron',
     targetText: 'In WebUntis prüfen',
@@ -759,22 +772,25 @@ function navigateToSwagger() {
   window.location.href = '/swagger'
 }
 
-async function navigateTo(targetMode) {
-  const row = selectedSyncRow.value || deltaContext.value
-
+async function navigateTo(targetMode, row = selectedSyncRow.value || deltaContext.value) {
   if (row) {
     deltaContext.value = {
       pseudo: row.pseudo,
       className: row.className,
       studentName: row.studentName,
+      date: row.date,
       period: row.period,
       status: row.status,
+      webuntisStatus: row.webuntisStatus,
       scenario: row.scenario,
       targetMode,
     }
 
     if (row.className && row.className !== 'n/a') {
       seatingClass.value = row.className
+    }
+    if (row.date) {
+      seatingAbsenceDate.value = row.date
     }
   }
 
@@ -839,9 +855,9 @@ function openMoodleAbsenceModal(absence = null) {
   moodleForm.value = {
     student_name: absence?.student_name || deltaContext.value?.studentName || '',
     class_name: className || seatingClass.value || '',
-    date: absence?.date || '2026-11-25',
+    date: absence?.date || deltaContext.value?.date || '2026-11-25',
     reason: absence?.reason || '',
-    status: normalizeAbsenceStatus(absence?.status),
+    status: normalizeAbsenceStatus(absence?.status || deltaContext.value?.webuntisStatus),
   }
 
   moodleOpen.value = true
@@ -876,8 +892,9 @@ async function saveMoodleAbsence(event) {
 
   if (response.ok) {
     closeMoodleAbsenceModal()
-    await loadData()
-    notice.value = id ? 'Moodle-Fehlzeit geändert.' : 'Moodle-Fehlzeit erstellt.'
+    if (await loadData()) {
+      notice.value = id ? 'Moodle-Fehlzeit geändert.' : 'Moodle-Fehlzeit erstellt.'
+    }
     return
   }
 
@@ -1101,7 +1118,7 @@ const syncDashboardHasData = computed(() => {
                     <tr v-for="row in sortedSyncRows" :key="row.id" @click="openSyncDetails(row)" class="cursor-pointer">
                       <td>{{ row.pseudo }}</td><td>{{ row.className }}</td><td>{{ row.period }}</td>
                       <td><span :class="['badge', row.status === 'Statusabweichung' ? 'badge-warning' : 'badge-accent']">{{ row.status }}</span></td>
-                      <td><button @click.stop="navigateTo(row.targetMode)" class="btn btn-secondary">{{ row.targetText }}</button></td>
+                      <td><button @click.stop="navigateTo(row.targetMode, row)" class="btn btn-secondary">{{ row.targetText }}</button></td>
                     </tr>
                     <tr v-if="!sortedSyncRows.length"><td colspan="5" class="py-8 text-center text-sm text-muted">Keine passenden Deltas gefunden.</td></tr>
                   </tbody>

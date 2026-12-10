@@ -11,12 +11,9 @@ class DemoAbsenceSeeder extends Seeder
     {
         $now = now();
 
-        // Wenn bereits ausreichend Demo-Daten vorhanden sind, nicht erneut schreiben.
-        if (MoodleAbsence::count() >= 80) {
+        if (MoodleAbsence::exists()) {
             return;
         }
-
-        MoodleAbsence::query()->delete();
 
         $students = [
             ['name' => 'Leon Becker', 'class' => 'FIA25A'],

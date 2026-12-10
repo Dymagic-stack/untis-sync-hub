@@ -17,6 +17,7 @@ services:
       SESSION_DRIVER: file
       QUEUE_CONNECTION: database
       MOCK_API_URL: http://openuntis:8000
+      MOODLE_MOCK_URL: http://moodle
     volumes:
       - sync_hub_sqlite_data:/var/www/html/database
       - sync_hub_storage:/var/www/html/storage
@@ -41,6 +42,7 @@ services:
       SESSION_DRIVER: file
       QUEUE_CONNECTION: database
       MOCK_API_URL: http://openuntis:8000
+      MOODLE_MOCK_URL: http://moodle
     depends_on:
       - openuntis
 
